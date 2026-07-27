@@ -66,6 +66,10 @@ const icon = (name, cls) => '<svg class="ic' + (cls ? " " + cls : "") + '"><use 
 /* ---------------- state ---------------- */
 let selected = new Date();
 let view = "home";
+let avatarBroken = false;
+
+/* A name set in data.js wins, otherwise the one typed on first open. */
+const displayName = () => getName() || (CONFIG.studentName || "").trim() || "there";
 
 /* ---------------- home ---------------- */
 function renderHome() {
@@ -73,12 +77,8 @@ function renderHome() {
   const list = classesOn(today);
   const n = nowMin();
 
-  const name = (CONFIG.studentName || "").trim();
-  $("#student-name").textContent = name || "there";
-  $("#avatar").textContent = name ? name.charAt(0).toUpperCase() : "B";
-
-  const h = today.getHours();
-  $("#greeting").textContent = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  $("#student-name").textContent = displayName();
+  if (avatarBroken) $("#avatar").textContent = displayName().charAt(0).toUpperCase();
 
   $("#subline").innerHTML = list.length
     ? "You have <strong>" + list.length + (list.length === 1 ? " class</strong> today" : " classes</strong> today")
@@ -385,6 +385,26 @@ function closePanel() {
   setTimeout(() => { $("#scrim").hidden = true; $("#panel").hidden = true; }, 300);
 }
 
+/* ---------------- first run name prompt ---------------- */
+function maybeAskName() {
+  if (getName() || (CONFIG.studentName || "").trim()) return;
+  const ask = $("#ask");
+  ask.hidden = false;
+  requestAnimationFrame(() => ask.classList.add("show"));
+  setTimeout(() => { const i = $("#ask-input"); if (i && i.focus) i.focus(); }, 340);
+}
+
+function saveName() {
+  const input = $("#ask-input");
+  const value = (input.value || "").trim();
+  if (!value) return;
+  setName(value);
+  const ask = $("#ask");
+  ask.classList.remove("show");
+  setTimeout(() => { ask.hidden = true; }, 260);
+  render();
+}
+
 function refreshBell() {
   $("#bell-dot").hidden = getQuoteSeen() === isoDate(new Date());
 }
@@ -430,6 +450,7 @@ document.addEventListener("click", (e) => {
     return;
   }
 
+  if (e.target.closest("#ask-save")) { saveName(); return; }
   if (e.target.closest("#bell-btn")) { openPanel(); return; }
   if (e.target.closest("#panel-close")) { closePanel(); return; }
   if (e.target.id === "scrim") { closeSheet(); closePanel(); return; }
@@ -437,6 +458,28 @@ document.addEventListener("click", (e) => {
 
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { closeSheet(); closePanel(); }
+  if (e.key === "Enter" && e.target && e.target.id === "ask-input") { e.preventDefault(); saveName(); }
+});
+
+document.addEventListener("input", (e) => {
+  if (e.target && e.target.id === "ask-input") {
+    $("#ask-save").disabled = !e.target.value.trim();
+  }
+});
+
+/* The profile picture is fixed. If it ever fails to load, fall back
+   to the first letter of the name rather than a broken image.      */
+document.querySelectorAll(".avatar img, .ask-avatar img").forEach((img) => {
+  const fallBack = () => {
+    if (img.parentElement && img.parentElement.classList.contains("avatar")) {
+      avatarBroken = true; img.remove(); renderHome();
+    } else {
+      img.style.display = "none";
+    }
+  };
+  img.addEventListener("error", fallBack);
+  // It may have already failed before this listener existed.
+  if (img.complete && img.naturalWidth === 0) fallBack();
 });
 
 /* Keep the Now badge and the classes left count honest without a reload. */
@@ -447,6 +490,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) rend
 /* ---------------- boot ---------------- */
 selected = new Date();
 go("home");
+maybeAskName();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

@@ -7,9 +7,9 @@ function loadStore() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     const s = raw ? JSON.parse(raw) : {};
-    return { marks: s.marks || {}, quoteSeen: s.quoteSeen || "" };
+    return { marks: s.marks || {}, quoteSeen: s.quoteSeen || "", name: s.name || "" };
   } catch (e) {
-    return { marks: {}, quoteSeen: "" };
+    return { marks: {}, quoteSeen: "", name: "" };
   }
 }
 
@@ -60,6 +60,10 @@ function overallStats() {
   }
   return { present, total, pct: total ? Math.round((present / total) * 100) : null };
 }
+
+/* Asked on the very first open, then kept forever. */
+function getName() { return STORE.name; }
+function setName(n) { STORE.name = String(n || "").trim().slice(0, 24); saveStore(STORE); }
 
 function getQuoteSeen() { return STORE.quoteSeen; }
 function setQuoteSeen(dateISO) { STORE.quoteSeen = dateISO; saveStore(STORE); }

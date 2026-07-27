@@ -10,7 +10,8 @@
    ============================================================ */
 
 const CONFIG = {
-  // Leave empty for a neutral "Hi there", or put a first name in.
+  // Leave this empty. The app asks for a name on the very first open
+  // and remembers it. Filling it in here skips that prompt for everyone.
   studentName: "",
 
   // Used only to colour the attendance ring green or red.
