@@ -256,49 +256,6 @@ function renderSchedule() {
   $("#timeline").innerHTML = html;
 }
 
-/* ---------------- attendance ---------------- */
-function renderAttendance() {
-  const all = overallStats();
-  const pct = all.pct === null ? 0 : all.pct;
-  const C = 2 * Math.PI * 32;
-  const good = all.pct === null || all.pct >= CONFIG.attendanceThreshold;
-
-  $("#overall").innerHTML =
-    '<div class="ring"><svg viewBox="0 0 74 74">' +
-      '<circle cx="37" cy="37" r="32" fill="none" stroke="#eaecf1" stroke-width="8"/>' +
-      '<circle cx="37" cy="37" r="32" fill="none" stroke="' + (good ? "#3e9b57" : "#d1544f") + '" stroke-width="8" stroke-linecap="round"' +
-      ' stroke-dasharray="' + C + '" stroke-dashoffset="' + (C * (1 - pct / 100)) + '"/>' +
-    "</svg>" +
-    '<span class="ring-num">' + (all.pct === null ? "0%" : all.pct + "%") + "</span></div>" +
-    '<div class="overall-txt"><h3>Overall attendance</h3><p>' +
-      (all.total ? all.present + " of " + all.total + " classes marked present" : "Tap any class to start marking") +
-    "</p></div>";
-
-  const keys = Object.keys(SUBJECTS);
-  $("#subj-list").innerHTML = keys.map((k) => {
-    const s = SUBJECTS[k], st = statsForSubject(k);
-    const p = st.pct === null ? 0 : st.pct;
-    return (
-      '<div class="subj-row">' +
-        '<div class="subj-top">' +
-          '<span class="subj-dot" style="' + tone(s.color) + '">' + icon(s.icon) + "</span>" +
-          '<span class="subj-name">' + s.name + "</span>" +
-          '<span class="subj-pct' + (st.pct === null ? " is-blank" : "") + '">' + (st.pct === null ? "Not yet" : st.pct + "%") + "</span>" +
-        "</div>" +
-        '<div class="subj-bar"><div class="subj-fill" style="width:' + p + "%;background:var(--" + s.color + '-ink)"></div></div>' +
-        '<div class="subj-foot"><span>' + (st.total ? st.present + " of " + st.total + " marked present" : "Not marked yet") + "</span>" +
-        "<span>" + (TIMETABLE ? countWeekly(k) : 0) + " a week</span></div>" +
-      "</div>"
-    );
-  }).join("");
-}
-
-function countWeekly(subjectKey) {
-  let c = 0;
-  for (const day in TIMETABLE) c += (TIMETABLE[day] || []).filter((x) => x.subject === subjectKey).length;
-  return c;
-}
-
 /* ---------------- class sheet ---------------- */
 let sheetCtx = null;
 
@@ -454,16 +411,17 @@ function refreshBell() {
 /* ---------------- navigation ---------------- */
 function go(next) {
   view = next;
-  ["home", "schedule", "attendance"].forEach((v) => { $("#view-" + v).hidden = v !== next; });
+  ["home", "schedule"].forEach((v) => { $("#view-" + v).hidden = v !== next; });
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.goto === next));
+  /* Both the Schedule tab and View all land here, always on today. */
+  if (next === "schedule") selected = new Date();
   render();
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
 
 function render() {
   if (view === "home") renderHome();
-  else if (view === "schedule") renderSchedule();
-  else renderAttendance();
+  else renderSchedule();
   refreshBell();
 }
 
