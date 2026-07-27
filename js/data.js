@@ -14,10 +14,8 @@ const CONFIG = {
   // and remembers it. Filling it in here skips that prompt for everyone.
   studentName: "",
 
-  // Used only to colour the attendance ring green or red.
+  // Used only to colour the attendance figure green or red.
   attendanceThreshold: 75,
-
-  offDayMessage: "No classes today. Enjoy it.",
 };
 
 /* Every paper you take, once.

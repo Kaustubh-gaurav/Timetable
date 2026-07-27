@@ -80,10 +80,6 @@ function renderHome() {
   $("#student-name").textContent = displayName();
   if (avatarBroken) $("#avatar").textContent = displayName().charAt(0).toUpperCase();
 
-  $("#subline").innerHTML = list.length
-    ? "You have <strong>" + list.length + (list.length === 1 ? " class</strong> today" : " classes</strong> today")
-    : CONFIG.offDayMessage;
-
   renderTiles(today, list, n);
 
   /* Upcoming today, else fall forward to the next day that has classes. */
@@ -180,6 +176,49 @@ function miniRow(cls, date) {
   );
 }
 
+/* ---------------- the date strip ----------------
+   Built once as a long scrollable run of days, so you can swipe sideways
+   to any date instead of being stuck on the current week. Rebuilding it
+   on every render would throw away the scroll position, so it is built
+   once and only the selection is updated afterwards.                    */
+const STRIP_BACK = 120;   // days available behind today
+const STRIP_AHEAD = 240;  // and ahead of it
+let stripBuilt = false;
+/* Only centre when the screen is opened. Doing it on every tap would yank
+   the strip out from under your thumb while you are swiping through dates. */
+let centreStripNext = true;
+
+function buildStrip() {
+  if (stripBuilt) return;
+  const first = addDays(new Date(), -STRIP_BACK);
+  let html = "";
+  for (let i = 0; i <= STRIP_BACK + STRIP_AHEAD; i++) {
+    const d = addDays(first, i);
+    html +=
+      '<button class="wd" data-date="' + isoDate(d) + '">' +
+        '<span class="wd-name">' + DAY_SHORT[d.getDay()] + "</span>" +
+        '<span class="wd-num">' + d.getDate() + "</span>" +
+      "</button>";
+  }
+  $("#weekstrip").innerHTML = html;
+  stripBuilt = true;
+}
+
+function syncStrip() {
+  const strip = $("#weekstrip");
+  const iso = isoDate(selected);
+  let target = null;
+  strip.querySelectorAll(".wd").forEach((b) => {
+    const on = b.dataset.date === iso;
+    b.classList.toggle("is-sel", on);
+    if (on) target = b;
+  });
+  if (!centreStripNext) return;
+  if (!target || !strip.clientWidth) return;
+  centreStripNext = false;
+  strip.scrollLeft = Math.max(0, target.offsetLeft - (strip.clientWidth - target.offsetWidth) / 2);
+}
+
 /* ---------------- schedule ---------------- */
 function renderSchedule() {
   const today = new Date();
@@ -189,18 +228,8 @@ function renderSchedule() {
     : sameDay(selected, addDays(today, -1)) ? "Yesterday"
     : DAY_LONG[selected.getDay()];
 
-  const wk = startOfWeek(selected);
-  $("#weekstrip").innerHTML = Array.from({ length: 7 }, (_, i) => {
-    const d = addDays(wk, i);
-    const has = classesOn(d).length > 0;
-    return (
-      '<button class="wd' + (sameDay(d, selected) ? " is-sel" : "") + (has ? " has-dot" : "") + '" data-date="' + isoDate(d) + '">' +
-        '<span class="wd-name">' + DAY_SHORT[d.getDay()] + "</span>" +
-        '<span class="wd-num">' + d.getDate() + "</span>" +
-        '<span class="wd-dot"></span>' +
-      "</button>"
-    );
-  }).join("");
+  buildStrip();
+  syncStrip();
 
   const list = classesOn(selected);
   if (!list.length) {
@@ -302,7 +331,7 @@ function paintSheet() {
     '<div class="sh-facts">' +
       '<div class="fact"><div class="fact-k">' + icon("user") + "Teacher</div><div class=\"fact-v\">" + (cls.teacher || "None listed") + "</div></div>" +
       '<div class="fact"><div class="fact-k">' + icon("pin") + "Room</div><div class=\"fact-v\">" + (cls.room || "Not listed") + "</div></div>" +
-      '<div class="fact"><div class="fact-k">' + icon("cup") + "Length</div><div class=\"fact-v\">" + humanDuration(toMin(cls.end) - toMin(cls.start)) + "</div></div>" +
+      '<div class="fact"><div class="fact-k">' + icon("hourglass") + "Length</div><div class=\"fact-v\">" + humanDuration(toMin(cls.end) - toMin(cls.start)) + "</div></div>" +
     "</div>" +
 
     '<div class="sh-att" style="' + tone(s.color) + '">' + pctLine + "</div>" +
@@ -330,7 +359,6 @@ function openPanel() {
   const q = quoteForDate(today);
   $("#quote-text").textContent = q.t;
   $("#quote-author").textContent = q.a || "";
-  $("#panel-foot").textContent = "A new one every morning. " + QUOTES.length + " in the rotation, so none repeats for " + QUOTES.length + " days.";
   setQuoteSeen(isoDate(today));
   $("#bell-dot").hidden = true;
 
@@ -414,7 +442,7 @@ function go(next) {
   ["home", "schedule"].forEach((v) => { $("#view-" + v).hidden = v !== next; });
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("is-active", t.dataset.goto === next));
   /* Both the Schedule tab and View all land here, always on today. */
-  if (next === "schedule") selected = new Date();
+  if (next === "schedule") { selected = new Date(); centreStripNext = true; }
   render();
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
 }
