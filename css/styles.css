@@ -82,6 +82,33 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .subline { margin: 14px 2px 16px; font-size: 14px; color: var(--ink-2); }
 .subline strong { color: var(--ink); font-weight: 640; }
 
+/* ---------------- add to home screen ---------------- */
+.install {
+  display: flex; align-items: center; gap: 11px;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 12px 12px 12px 13px;
+  margin: 0 0 14px;
+  box-shadow: var(--shadow);
+}
+.install[hidden] { display: none; }
+
+.install-icon { width: 38px; height: 38px; border-radius: 11px; flex: none; display: block; }
+.install-txt { flex: 1; min-width: 0; line-height: 1.28; }
+.install-txt strong { display: block; font-size: 13.5px; font-weight: 640; letter-spacing: -.01em; }
+.install-txt span { display: block; font-size: 11.5px; color: var(--ink-3); }
+
+.install-btn {
+  flex: none;
+  background: #17181c; color: #fff;
+  font-size: 13px; font-weight: 620;
+  padding: 9px 14px; border-radius: 999px;
+}
+.install-btn:active { transform: scale(.97); }
+.install-btn[hidden] { display: none; }
+
+.install-x { flex: none; width: 26px; height: 26px; display: grid; place-items: center; color: var(--ink-3); }
+
 /* ---------------- stat tiles ---------------- */
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
 

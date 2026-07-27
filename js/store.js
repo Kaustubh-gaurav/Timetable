@@ -7,9 +7,9 @@ function loadStore() {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     const s = raw ? JSON.parse(raw) : {};
-    return { marks: s.marks || {}, quoteSeen: s.quoteSeen || "", name: s.name || "" };
+    return { marks: s.marks || {}, quoteSeen: s.quoteSeen || "", name: s.name || "", noInstall: !!s.noInstall };
   } catch (e) {
-    return { marks: {}, quoteSeen: "", name: "" };
+    return { marks: {}, quoteSeen: "", name: "", noInstall: false };
   }
 }
 
@@ -64,6 +64,9 @@ function overallStats() {
 /* Asked on the very first open, then kept forever. */
 function getName() { return STORE.name; }
 function setName(n) { STORE.name = String(n || "").trim().slice(0, 24); saveStore(STORE); }
+
+function getNoInstall() { return STORE.noInstall; }
+function setNoInstall() { STORE.noInstall = true; saveStore(STORE); }
 
 function getQuoteSeen() { return STORE.quoteSeen; }
 function setQuoteSeen(dateISO) { STORE.quoteSeen = dateISO; saveStore(STORE); }

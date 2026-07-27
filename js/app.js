@@ -388,6 +388,45 @@ function closePanel() {
   setTimeout(() => { $("#scrim").hidden = true; $("#panel").hidden = true; }, 300);
 }
 
+/* ---------------- add to home screen ----------------
+   Chrome stopped showing its own banner, and iOS never had one, so the
+   app has to offer this itself or nobody ever finds it.               */
+let deferredInstall = null;
+
+const isStandalone = () =>
+  window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+const isIOS = () =>
+  /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+function showInstall(mode) {
+  if (isStandalone() || getNoInstall()) return;
+  if (mode === "ios") {
+    $("#install-hint").textContent = "Tap Share, then Add to Home Screen";
+    $("#install-btn").hidden = true;
+  }
+  $("#install").hidden = false;
+}
+
+function hideInstall() { $("#install").hidden = true; }
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstall = e;
+  showInstall("prompt");
+});
+
+window.addEventListener("appinstalled", () => { deferredInstall = null; hideInstall(); });
+
+async function runInstall() {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall = null;
+  hideInstall();
+}
+
 /* ---------------- first run name prompt ---------------- */
 function maybeAskName() {
   if (getName() || (CONFIG.studentName || "").trim()) return;
@@ -453,6 +492,8 @@ document.addEventListener("click", (e) => {
     return;
   }
 
+  if (e.target.closest("#install-btn")) { runInstall(); return; }
+  if (e.target.closest("#install-x")) { setNoInstall(); hideInstall(); return; }
   if (e.target.closest("#ask-save")) { saveName(); return; }
   if (e.target.closest("#bell-btn")) { openPanel(); return; }
   if (e.target.closest("#panel-close")) { closePanel(); return; }
@@ -494,6 +535,9 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) rend
 selected = new Date();
 go("home");
 maybeAskName();
+
+/* iOS fires no install event, so offer the manual route there. */
+if (isIOS()) showInstall("ios");
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
