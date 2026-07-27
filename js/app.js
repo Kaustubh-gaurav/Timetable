@@ -118,34 +118,37 @@ function renderTiles(today, list, n) {
   else if (!left.length) subA = "All done for today";
   else subA = "Ends at " + fmt12(latest);
 
-  /* Week totals from the timetable itself. */
-  let weekTotal = 0, busyDay = "", busyCount = 0;
-  for (let i = 1; i <= 5; i++) {
-    const key = DAY_KEYS[i], count = (TIMETABLE[key] || []).length;
-    weekTotal += count;
-    if (count > busyCount) { busyCount = count; busyDay = DAY_SHORT[i]; }
-  }
-  weekTotal += (TIMETABLE.sat || []).length + (TIMETABLE.sun || []).length;
-  ["sat", "sun"].forEach((k, i) => {
-    const count = (TIMETABLE[k] || []).length;
-    if (count > busyCount) { busyCount = count; busyDay = DAY_SHORT[i === 0 ? 6 : 0]; }
-  });
+  /* One dot per class today. Filled means it has finished. */
+  const dots = list.map((c) => '<span class="dot' + (toMin(c.end) <= n ? " on" : "") + '"></span>').join("");
+
+  /* Week totals and a bar per weekday, straight from the timetable. */
+  const week = [1, 2, 3, 4, 5].map((i) => ({ day: DAY_SHORT[i], count: (TIMETABLE[DAY_KEYS[i]] || []).length }));
+  const weekend = [6, 0].map((i) => ({ day: DAY_SHORT[i], count: (TIMETABLE[DAY_KEYS[i]] || []).length }));
+  const days = week.concat(weekend.filter((d) => d.count > 0));
+  const weekTotal = days.reduce((a, d) => a + d.count, 0);
+  const peak = days.reduce((a, d) => Math.max(a, d.count), 0) || 1;
+  const busiest = days.reduce((a, d) => (d.count > a.count ? d : a), days[0] || { day: "", count: 0 });
+  const todayShort = DAY_SHORT[today.getDay()];
+
+  const bars = days.map((d) =>
+    '<span class="bar' + (d.day === todayShort ? " on" : "") + '" style="height:' +
+    Math.max(12, Math.round((d.count / peak) * 100)) + '%"></span>'
+  ).join("");
 
   $("#tiles").innerHTML =
-    tile("a", "clock", left.length, "Classes left", subA, "clock") +
-    tile("b", "grid", weekTotal, "This week", busyDay ? "Busiest " + busyDay : "Across all days", "grid");
+    tile("today", "clock", "Today", left.length, "left", subA, '<div class="dots">' + dots + "</div>") +
+    tile("week", "grid", "This week", weekTotal, weekTotal === 1 ? "class" : "classes",
+         busiest.count ? "Busiest " + busiest.day : "Across all days",
+         '<div class="bars">' + bars + "</div>");
 }
 
-function tile(variant, badge, num, label, sub, ghost) {
+function tile(variant, badge, label, value, unit, sub, graphic) {
   return (
     '<div class="tile tile-' + variant + '">' +
-      '<div class="tile-badge">' + icon(badge) + "</div>" +
-      '<div class="tile-ghost">' + icon(ghost) + "</div>" +
-      "<div>" +
-        '<div class="tile-num">' + num + "</div>" +
-        '<div class="tile-label">' + label + "</div>" +
-        '<div class="tile-sub">' + sub + "</div>" +
-      "</div>" +
+      '<div class="tile-top">' + icon(badge, "ic-sm") + "<span>" + label + "</span></div>" +
+      '<div class="tile-value">' + value + '<small>' + unit + "</small></div>" +
+      '<div class="tile-sub">' + sub + "</div>" +
+      graphic +
     "</div>"
   );
 }

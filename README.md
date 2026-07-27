@@ -10,7 +10,8 @@ home screen and works with no signal.
 
 Everything you would ever want to change lives in `js/data.js`:
 
-- `CONFIG.studentName` puts a name in the greeting. Leave it empty for "Hi there".
+- `CONFIG.studentName` should stay empty. The app asks for a name on the very
+  first open and remembers it on that device. Filling this in skips the prompt.
 - `SUBJECTS` is each paper once, with its colour and icon.
 - `TIMETABLE` is the weekly grid. Times are 24 hour `"HH:MM"`.
   Gaps of ten minutes or more become break pills on their own.
@@ -32,6 +33,14 @@ in the browser on that device only. Nothing is uploaded and there is no account,
 clearing browser data clears the record.
 
 A class you never marked counts as unknown, not as an absence.
+
+## Images
+
+`img/avatar.png` is the fixed profile picture and there is no way to change it
+in the app. `icons/` holds the home screen icons. Both were cut from source
+images with `System.Drawing` rather than by hand, so to swap either one, replace
+the source and regenerate at 192, 512 and 180, plus a maskable 512 whose artwork
+sits inside the middle 70 percent so phones can crop the edge safely.
 
 ## Running it locally
 
