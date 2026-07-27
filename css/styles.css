@@ -58,7 +58,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .who-text { min-width: 0; }
 .greet { font-size: 13.5px; color: var(--ink-3); }
 .hello { margin: 1px 0 0; font-size: 21px; font-weight: 680; letter-spacing: -.02em; }
-.wave { font-size: 17px; }
 
 .bell {
   position: relative; flex: none;
