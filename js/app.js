@@ -117,25 +117,9 @@ function renderTiles(today, list, n) {
   /* One dot per class today. Filled means it has finished. */
   const dots = list.map((c) => '<span class="dot' + (toMin(c.end) <= n ? " on" : "") + '"></span>').join("");
 
-  /* Week totals and a bar per weekday, straight from the timetable. */
-  const week = [1, 2, 3, 4, 5].map((i) => ({ day: DAY_SHORT[i], count: (TIMETABLE[DAY_KEYS[i]] || []).length }));
-  const weekend = [6, 0].map((i) => ({ day: DAY_SHORT[i], count: (TIMETABLE[DAY_KEYS[i]] || []).length }));
-  const days = week.concat(weekend.filter((d) => d.count > 0));
-  const weekTotal = days.reduce((a, d) => a + d.count, 0);
-  const peak = days.reduce((a, d) => Math.max(a, d.count), 0) || 1;
-  const busiest = days.reduce((a, d) => (d.count > a.count ? d : a), days[0] || { day: "", count: 0 });
-  const todayShort = DAY_SHORT[today.getDay()];
-
-  const bars = days.map((d) =>
-    '<span class="bar' + (d.day === todayShort ? " on" : "") + '" style="height:' +
-    Math.max(12, Math.round((d.count / peak) * 100)) + '%"></span>'
-  ).join("");
-
   $("#tiles").innerHTML =
     tile("today", "clock", "Today", left.length, "left", subA, '<div class="dots">' + dots + "</div>") +
-    tile("week", "grid", "This week", weekTotal, weekTotal === 1 ? "class" : "classes",
-         busiest.count ? "Busiest " + busiest.day : "Across all days",
-         '<div class="bars">' + bars + "</div>");
+    '<div class="tile tile-frog"><img src="img/frog.jpg" alt="Poof! u are now untired and very happy"></div>';
 }
 
 function tile(variant, badge, label, value, unit, sub, graphic) {

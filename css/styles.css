@@ -124,9 +124,20 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   background: #8fae6a;
   box-shadow: 0 10px 22px rgba(143, 174, 106, .32), inset 0 0 0 1.5px rgba(255, 255, 255, .16);
 }
-.tile-week {
-  background: #9b8af3;
-  box-shadow: 0 10px 22px rgba(155, 138, 243, .32), inset 0 0 0 1.5px rgba(255, 255, 255, .16);
+/* Same box as the card it replaced: same grid cell, same min-height,
+   same corner radius. Only the contents changed. */
+.tile-frog {
+  padding: 0;
+  background: #9ba89e;
+  box-shadow: 0 10px 22px rgba(155, 168, 158, .34);
+}
+/* contain, not cover, so the last word of the joke is not clipped. The tile
+   colour is sampled from the image background, so the few pixels of letterbox
+   are invisible. */
+.tile-frog img {
+  width: 100%; height: 100%;
+  object-fit: contain; object-position: center;
+  display: block;
 }
 
 .tile-top {
@@ -150,18 +161,6 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   background: rgba(255, 255, 255, .34);
 }
 .dots .dot.on { background: #fff; }
-
-/* one bar per day of the week, today picked out in white */
-.bars {
-  display: flex; align-items: flex-end; gap: 5px;
-  height: 56px; margin-top: auto; padding-top: 14px;
-}
-.bars .bar {
-  flex: 1; min-width: 0;
-  border-radius: 99px 99px 4px 4px;
-  background: rgba(255, 255, 255, .38);
-}
-.bars .bar.on { background: #fff; }
 
 /* ---------------- section head ---------------- */
 .section-head {
