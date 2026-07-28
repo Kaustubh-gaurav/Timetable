@@ -1,6 +1,6 @@
 /* Offline shell. Bump CACHE when you change any file below,
    otherwise phones keep serving the old copy.                 */
-const CACHE = "timetable-v14";
+const CACHE = "timetable-v15";
 
 const SHELL = [
   "./",
@@ -22,9 +22,25 @@ const SHELL = [
   "icons/icon-512.png",
 ];
 
+/* GitHub Pages serves everything with max-age=600, so a plain fetch can be
+   answered from the browser's own HTTP cache for ten minutes. That made
+   network first quietly return stale files. "no-cache" forces the browser to
+   check with the server every time, but it still sends the ETag, so an
+   unchanged file comes back as a cheap 304 rather than a full download. */
+const fresh = (url) => new Request(url, { cache: "no-cache", credentials: "same-origin" });
+
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((c) => Promise.all(SHELL.map((url) =>
+        fetch(fresh(url)).then((r) => {
+          // Never cache an error page. Failing here leaves the old worker in
+          // place, which is far better than a broken app pinned offline.
+          if (!r.ok) throw new Error("shell fetch failed: " + url + " " + r.status);
+          return c.put(url, r);
+        })
+      )))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -36,12 +52,14 @@ self.addEventListener("activate", (e) => {
   );
 });
 
-/* Network first so edits to the timetable show up straight away,
-   cache as the fallback so the app still opens with no signal.   */
+/* Network first so edits show up straight away, cache as the fallback so
+   the app still opens with no signal. */
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
+  if (new URL(e.request.url).origin !== self.location.origin) return;
+
   e.respondWith(
-    fetch(e.request)
+    fetch(fresh(e.request.url))
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy)).catch(() => {});

@@ -523,6 +523,25 @@ maybeAskName();
 /* iOS fires no install event, so offer the manual route there. */
 if (isIOS()) showInstall("ios");
 
+/* Updates. An installed app does not re-fetch when you switch back to it, and
+   GitHub Pages caches every file for ten minutes, so a new version could sit
+   unseen for a long time. Check for one on every launch, and when a new worker
+   takes over, reload once so the fresh CSS and JS actually apply. */
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register("sw.js", { updateViaCache: "none" })
+      .then((reg) => {
+        reg.update().catch(() => {});
+        setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
+      })
+      .catch(() => {});
+  });
+
+  let reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (reloading) return;      // controllerchange can fire more than once
+    reloading = true;
+    window.location.reload();
+  });
 }
