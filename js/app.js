@@ -84,7 +84,11 @@ function renderHome() {
 
   /* Upcoming today, else fall forward to the next day that has classes. */
   const upcoming = list.filter((c) => toMin(c.end) > n);
-  let rows = upcoming, rowDate = today, label = "Next " + Math.min(3, upcoming.length) + " classes";
+  const plural = (k) => k + (k === 1 ? " class" : " classes");
+
+  let rows = upcoming, rowDate = today;
+  let title = "Today";
+  let sub = "Next " + plural(Math.min(3, upcoming.length));
 
   if (!upcoming.length) {
     let probe = today, found = [];
@@ -93,13 +97,22 @@ function renderHome() {
       found = classesOn(probe);
       if (found.length) break;
     }
-    rows = found; rowDate = probe;
-    label = found.length
-      ? (sameDay(probe, addDays(today, 1)) ? "Tomorrow" : DAY_LONG[probe.getDay()])
-      : "Nothing coming up";
+    if (found.length) {
+      rows = found;
+      rowDate = probe;
+      /* The heading names the day being shown, so it never reads Today
+         with tomorrow's classes sitting underneath it. */
+      title = sameDay(probe, addDays(today, 1)) ? "Tomorrow" : DAY_LONG[probe.getDay()];
+      sub = plural(found.length);
+    } else {
+      rows = [];
+      title = "Nothing coming up";
+      sub = "";
+    }
   }
 
-  $("#today-sub").textContent = label;
+  $("#today-title").textContent = title;
+  $("#today-sub").textContent = sub;
   $("#mini-list").innerHTML = rows.length
     ? rows.slice(0, 3).map((c) => miniRow(c, rowDate)).join("")
     : '<div class="empty">Nothing scheduled. Take the day back.</div>';
