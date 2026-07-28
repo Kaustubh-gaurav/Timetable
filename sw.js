@@ -1,6 +1,6 @@
 /* Offline shell. Bump CACHE when you change any file below,
    otherwise phones keep serving the old copy.                 */
-const CACHE = "timetable-v12";
+const CACHE = "timetable-v13";
 
 const SHELL = [
   "./",
@@ -13,6 +13,11 @@ const SHELL = [
   "manifest.webmanifest",
   "img/avatar.png",
   "img/frog.jpg",
+  "img/subjects/psychotherapy.png",
+  "img/subjects/dreams.png",
+  "img/subjects/cultural.png",
+  "img/subjects/research.png",
+  "img/subjects/dissertation.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
 ];

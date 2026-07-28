@@ -20,13 +20,14 @@ const CONFIG = {
 
 /* Every paper you take, once.
    color: violet, blue, green, yellow, peach, mint
-   icon:  user, moon, globe, chart, book, flask, code, sigma, chip, pen */
+   Each key also needs a sticker at img/subjects/<key>.png. Add a subject
+   here, drop a matching png in that folder. */
 const SUBJECTS = {
-  psychotherapy: { name: "Psychotherapeutic Interventions", code: "DSE 303", color: "violet", icon: "user"  },
-  dreams:        { name: "Psychology of Dreams",            code: "DSE 308", color: "blue",   icon: "moon"  },
-  cultural:      { name: "Cultural Psychology",             code: "DSC 302", color: "green",  icon: "globe" },
-  research:      { name: "Advanced Research Methods",       code: "DSC 301", color: "yellow", icon: "chart" },
-  dissertation:  { name: "Dissertation",                    code: "",        color: "peach",  icon: "book"  },
+  psychotherapy: { name: "Psychotherapeutic Interventions", code: "DSE 303", color: "violet" },
+  dreams:        { name: "Psychology of Dreams",            code: "DSE 308", color: "blue"   },
+  cultural:      { name: "Cultural Psychology",             code: "DSC 302", color: "green"  },
+  research:      { name: "Advanced Research Methods",       code: "DSC 301", color: "yellow" },
+  dissertation:  { name: "Dissertation",                    code: "",        color: "peach"  },
 };
 
 /* The weekly grid. Times are 24 hour "HH:MM".

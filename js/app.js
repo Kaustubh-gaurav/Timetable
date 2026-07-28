@@ -63,6 +63,10 @@ function tone(color) {
 }
 const icon = (name, cls) => '<svg class="ic' + (cls ? " " + cls : "") + '"><use href="#ic-' + name + '"></use></svg>';
 
+/* Each subject has a sticker at img/subjects/<key>.png, keyed by the same
+   name used in TIMETABLE. Add a subject, add a sticker with that name. */
+const art = (key) => '<img class="sticker" src="img/subjects/' + key + '.png" alt="" loading="lazy">';
+
 /* ---------------- state ---------------- */
 let selected = new Date();
 let view = "home";
@@ -160,7 +164,7 @@ function miniRow(cls, date) {
     '<div class="mini-row">' +
       '<div class="mini-time">' + bare12(cls.start) + "</div>" +
       '<button class="mini-card" style="' + tone(s.color) + '" data-date="' + isoDate(date) + '" data-start="' + cls.start + '" data-subject="' + cls.subject + '">' +
-        '<span class="mini-icon">' + icon(s.icon) + "</span>" +
+        '<span class="mini-icon">' + art(cls.subject) + "</span>" +
         '<span class="mini-txt">' +
           '<div class="mini-name">' + s.name + "</div>" +
           '<div class="mini-teacher">' + (cls.teacher || "No teacher listed") + "</div>" +
@@ -268,7 +272,7 @@ function renderSchedule() {
         '<div class="slot-rail"><span class="rail-dot"></span>' + (last ? "" : '<span class="rail-line"></span>') + "</div>" +
         '<button class="class-card' + (past ? " is-past" : "") + '" style="' + tone(s.color) + '"' +
           ' data-date="' + isoDate(selected) + '" data-start="' + cls.start + '" data-subject="' + cls.subject + '">' +
-          '<span class="cc-ghost">' + icon(s.icon) + "</span>" + badge +
+          '<span class="cc-sticker">' + art(cls.subject) + "</span>" + badge +
           '<div class="cc-time">' + fmtRange(cls.start, cls.end) + "</div>" +
           '<div class="cc-name">' + s.name + "</div>" +
           '<div class="cc-teacher">' + (cls.teacher || "No teacher listed") + "</div>" +
@@ -317,7 +321,7 @@ function paintSheet() {
 
   $("#sheet-body").innerHTML =
     '<div class="sh-head">' +
-      '<span class="sh-icon" style="' + tone(s.color) + '">' + icon(s.icon) + "</span>" +
+      '<span class="sh-icon" style="' + tone(s.color) + '">' + art(cls.subject) + "</span>" +
       "<div><h2 class=\"sh-title\">" + s.name + "</h2>" +
       '<p class="sh-topic">' + fmtRange(cls.start, cls.end) + (s.code ? " · " + s.code : "") + "</p></div>" +
     "</div>" +
