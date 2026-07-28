@@ -97,18 +97,15 @@ function renderHome() {
       found = classesOn(probe);
       if (found.length) break;
     }
-    if (found.length) {
-      rows = found;
-      rowDate = probe;
-      /* The heading names the day being shown, so it never reads Today
-         with tomorrow's classes sitting underneath it. */
-      title = sameDay(probe, addDays(today, 1)) ? "Tomorrow" : DAY_LONG[probe.getDay()];
-      sub = plural(found.length);
-    } else {
-      rows = [];
-      title = "Nothing coming up";
-      sub = "";
-    }
+    /* Finishing the day is worth saying outright. A day that never had
+       classes has not been finished, so it gets its own wording. */
+    title = list.length ? "All done" : "Nothing today";
+
+    rows = found;
+    rowDate = probe;
+    sub = found.length
+      ? (sameDay(probe, addDays(today, 1)) ? "Tomorrow" : DAY_LONG[probe.getDay()]) + ", " + plural(found.length)
+      : "Nothing coming up";
   }
 
   $("#today-title").textContent = title;
