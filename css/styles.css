@@ -207,8 +207,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   text-align: left;
 }
 .mini-card:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--line); }
-.mini-icon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; }
-.mini-icon .sticker { width: 34px; height: 34px; }
+.mini-icon { width: 46px; height: 46px; flex: none; display: grid; place-items: center; }
+.mini-icon .sticker { width: 46px; height: 46px; }
 
 /* Shared sticker rules. The art is die cut with a white border, so it needs
    no background of its own and sits on any card colour. */
@@ -302,17 +302,19 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   font-size: 11.5px; font-weight: 800;
   text-transform: uppercase; letter-spacing: .05em;
   font-variant-numeric: tabular-nums;
-  padding-right: 72px;
+  padding-right: 84px;
 }
 /* keep the text clear of the sticker in the corner */
-.cc-name { font-size: 19px; font-weight: 900; letter-spacing: -.03em; margin-top: 4px; line-height: 1.15; padding-right: 76px; }
-.cc-teacher { font-size: 13px; font-weight: 600; margin-top: 5px; padding-right: 76px; }
+.cc-name { font-size: 19px; font-weight: 900; letter-spacing: -.03em; margin-top: 4px; line-height: 1.15; padding-right: 92px; }
+.cc-teacher { font-size: 13px; font-weight: 600; margin-top: 5px; padding-right: 92px; }
 
 /* The sticker replaces the faded watermark that used to sit here. It is
-   artwork now, so it is shown properly rather than ghosted back. */
+   artwork now, so it is shown properly rather than ghosted back. It is also
+   deliberately larger than the space available and hangs off the corner, so
+   the card clips it. */
 .cc-sticker {
-  position: absolute; right: 12px; bottom: 12px;
-  width: 70px; height: 70px;
+  position: absolute; right: -12px; bottom: -14px;
+  width: 106px; height: 106px;
   pointer-events: none;
   transform: rotate(-7deg);
 }
@@ -388,12 +390,14 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .sheet-grip { width: 48px; height: 5px; border-radius: 99px; background: var(--ink); margin: 5px auto 18px; }
 
 .sh-head { display: flex; align-items: flex-start; gap: 13px; margin-bottom: 18px; }
+/* The sticker overfills this square on purpose, so the box crops its corners. */
 .sh-icon {
-  width: 56px; height: 56px; border-radius: 14px;
+  width: 60px; height: 60px; border-radius: 14px;
   border: var(--bord); box-shadow: var(--shadow-sm);
   display: grid; place-items: center; flex: none;
+  overflow: hidden;
 }
-.sh-icon .sticker { width: 46px; height: 46px; }
+.sh-icon .sticker { width: 68px; height: 68px; }
 .sh-title { margin: 0; font-size: 22px; font-weight: 900; letter-spacing: -.035em; line-height: 1.1; }
 .sh-topic { margin: 4px 0 0; font-size: 12px; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; }
 
