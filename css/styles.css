@@ -266,7 +266,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 .wd-name { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .wd-num { font-size: 16px; font-weight: 900; letter-spacing: -.03em; }
-.wd.is-sel { background: var(--ink); color: #fff; box-shadow: var(--shadow-sm); }
+/* The selected day is black, so a black shadow just disappeared into it.
+   White reads against both the chip and the cream page. */
+.wd.is-sel { background: var(--ink); color: #fff; box-shadow: 3px 3px 0 #ffffff; }
 
 .timeline { display: flex; flex-direction: column; }
 .slot { display: flex; gap: 12px; }
