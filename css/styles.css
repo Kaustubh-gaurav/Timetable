@@ -299,10 +299,17 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .class-card.is-past .sticker { filter: grayscale(1); opacity: .5; }
 
 .cc-time {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
   font-size: 11.5px; font-weight: 800;
   text-transform: uppercase; letter-spacing: .05em;
   font-variant-numeric: tabular-nums;
   padding-right: 84px;
+}
+.cc-tag {
+  background: var(--ink); color: #fff;
+  font-size: 9.5px; font-weight: 800;
+  letter-spacing: .08em;
+  padding: 3px 7px; border-radius: 999px;
 }
 /* keep the text clear of the sticker in the corner */
 .cc-name { font-size: 19px; font-weight: 900; letter-spacing: -.03em; margin-top: 4px; line-height: 1.15; padding-right: 92px; }

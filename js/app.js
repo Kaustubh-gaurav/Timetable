@@ -167,7 +167,8 @@ function miniRow(cls, date) {
         '<span class="mini-icon">' + art(cls.subject) + "</span>" +
         '<span class="mini-txt">' +
           '<div class="mini-name">' + s.name + "</div>" +
-          '<div class="mini-teacher">' + (cls.teacher || "No teacher listed") + "</div>" +
+          '<div class="mini-teacher">' +
+            (cls.practicum ? "Practicum · " : "") + (cls.teacher || "No teacher listed") + "</div>" +
         "</span>" + right +
       "</button>" +
     "</div>"
@@ -273,7 +274,8 @@ function renderSchedule() {
         '<button class="class-card' + (past ? " is-past" : "") + '" style="' + tone(s.color) + '"' +
           ' data-date="' + isoDate(selected) + '" data-start="' + cls.start + '" data-subject="' + cls.subject + '">' +
           '<span class="cc-sticker">' + art(cls.subject) + "</span>" + badge +
-          '<div class="cc-time">' + fmtRange(cls.start, cls.end) + "</div>" +
+          '<div class="cc-time">' + fmtRange(cls.start, cls.end) +
+            (cls.practicum ? '<span class="cc-tag">Practicum</span>' : "") + "</div>" +
           '<div class="cc-name">' + s.name + "</div>" +
           '<div class="cc-teacher">' + (cls.teacher || "No teacher listed") + "</div>" +
         "</button>" +
@@ -323,7 +325,8 @@ function paintSheet() {
     '<div class="sh-head">' +
       '<span class="sh-icon" style="' + tone(s.color) + '">' + art(cls.subject) + "</span>" +
       "<div><h2 class=\"sh-title\">" + s.name + "</h2>" +
-      '<p class="sh-topic">' + fmtRange(cls.start, cls.end) + (s.code ? " · " + s.code : "") + "</p></div>" +
+      '<p class="sh-topic">' + fmtRange(cls.start, cls.end) + (s.code ? " · " + s.code : "") +
+        (cls.practicum ? " · Practicum" : "") + "</p></div>" +
     "</div>" +
 
     '<div class="sh-facts">' +
@@ -494,6 +497,14 @@ document.addEventListener("input", (e) => {
     $("#ask-save").disabled = !e.target.value.trim();
   }
 });
+
+/* Subject stickers are rendered long after this runs, and error events do
+   not bubble, so catch them on the way down. A subject with no sticker yet
+   shows nothing rather than a broken image icon. */
+document.addEventListener("error", (e) => {
+  const t = e.target;
+  if (t && t.classList && t.classList.contains("sticker")) t.style.visibility = "hidden";
+}, true);
 
 /* The profile picture is fixed. If it ever fails to load, fall back
    to the first letter of the name rather than a broken image.      */
