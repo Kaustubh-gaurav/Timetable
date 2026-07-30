@@ -59,6 +59,20 @@ body {
 }
 
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+/* Two bits of blue the browser paints by itself. On a phone, tapping
+   anything washes a translucent blue box over it. On a desktop, clicking
+   a button leaves a blue focus ring behind afterwards. Neither belongs in
+   a skin made of hard black outlines, and neither is needed: every
+   pressable block here already drops into its own shadow when pressed,
+   which says more than a tint does.
+
+   The ring is kept for anyone moving through the app by keyboard, where
+   it is the only way to see where you are. focus-visible is what draws
+   that line: the browser shows it for a tab key and not for a tap. */
+html { -webkit-tap-highlight-color: transparent; }
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline: 3px solid var(--line); outline-offset: 3px; }
 .ic { width: 22px; height: 22px; display: block; }
 .ic-sm { width: 15px; height: 15px; }
 
