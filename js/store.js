@@ -1,29 +1,67 @@
-/* Everything the student marks lives in this device's browser storage.
-   No account, no server, nothing leaves the phone.                    */
+/* Everything the student marks, edits or uploads lives in this device's
+   browser storage. No account, no server, nothing leaves the phone.    */
 
 const STORE_KEY = "timetable.v1";
 
+function blankStore() {
+  return {
+    marks: {},        // attendance, one entry per class you marked
+    quoteSeen: "",
+    name: "",
+    noInstall: false,
+    photo: "",        // profile picture, a data url. Empty means the shipped one.
+    tile: "",         // the picture tile on the home screen. Empty means the frog.
+    subjects: null,   // this device's copy of the papers. Null until taken.
+    timetable: null,  // this device's copy of the weekly grid. Null until taken.
+    except: {},       // one off changes to a single date
+    seq: 1,           // counter behind class ids
+  };
+}
+
 function loadStore() {
+  const b = blankStore();
   try {
     const raw = localStorage.getItem(STORE_KEY);
     const s = raw ? JSON.parse(raw) : {};
-    return { marks: s.marks || {}, quoteSeen: s.quoteSeen || "", name: s.name || "", noInstall: !!s.noInstall };
+    return {
+      marks: s.marks || b.marks,
+      quoteSeen: s.quoteSeen || "",
+      name: s.name || "",
+      noInstall: !!s.noInstall,
+      photo: s.photo || "",
+      tile: s.tile || "",
+      subjects: s.subjects || null,
+      timetable: s.timetable || null,
+      except: s.except || {},
+      seq: s.seq || 1,
+    };
   } catch (e) {
-    return { marks: {}, quoteSeen: "", name: "", noInstall: false };
+    return b;
   }
 }
 
+/* Stickers and profile pictures are stored inline, so a save can now
+   genuinely run out of room. Callers that write pictures check this. */
 function saveStore(s) {
   try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(s));
+    localStorage.setItem(STORE_KEY, JSON.stringify(s || STORE));
+    return true;
   } catch (e) {
-    /* private mode or storage full. The app still works, it just forgets. */
+    /* private mode, or storage full. The app still works, it just forgets. */
+    return false;
   }
 }
 
 let STORE = loadStore();
 
-/* One class on one date. Subject plus start time keeps it unique even
+/* Ids only have to be unique on this device and never leave it. */
+function nextId() {
+  STORE.seq = (STORE.seq || 1) + 1;
+  return "c" + STORE.seq;
+}
+
+/* ---------------- attendance ----------------
+   One class on one date. Subject plus start time keeps it unique even
    when the same subject appears twice in a day.                       */
 function markKey(dateISO, cls) {
   return dateISO + "|" + cls.subject + "|" + cls.start;
@@ -61,9 +99,36 @@ function overallStats() {
   return { present, total, pct: total ? Math.round((present / total) * 100) : null };
 }
 
-/* Asked on the very first open, then kept forever. */
+/* ---------------- one off changes ----------------
+   A class that was cancelled, moved or shifted rooms on one date only.
+   The weekly grid is left alone, so next week is unaffected.          */
+function exKey(dateISO, id) { return dateISO + "|" + id; }
+
+function getEx(dateISO, id) { return STORE.except[exKey(dateISO, id)] || null; }
+
+function setEx(dateISO, id, patch) {
+  const k = exKey(dateISO, id);
+  if (patch) STORE.except[k] = patch;
+  else delete STORE.except[k];
+  return saveStore(STORE);
+}
+
+/* When a weekly slot is deleted its one off changes are dead weight. */
+function dropExceptionsFor(id) {
+  for (const k in STORE.except) {
+    if (k.slice(k.indexOf("|") + 1) === id) delete STORE.except[k];
+  }
+}
+
+/* ---------------- profile ---------------- */
 function getName() { return STORE.name; }
-function setName(n) { STORE.name = String(n || "").trim().slice(0, 24); saveStore(STORE); }
+function setName(n) { STORE.name = String(n || "").trim().slice(0, 24); return saveStore(STORE); }
+
+function getPhoto() { return STORE.photo; }
+function setPhoto(dataUrl) { STORE.photo = dataUrl || ""; return saveStore(STORE); }
+
+function getTile() { return STORE.tile; }
+function setTile(dataUrl) { STORE.tile = dataUrl || ""; return saveStore(STORE); }
 
 function getNoInstall() { return STORE.noInstall; }
 function setNoInstall() { STORE.noInstall = true; saveStore(STORE); }

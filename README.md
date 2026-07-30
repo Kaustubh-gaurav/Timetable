@@ -6,18 +6,89 @@ Department of Psychology, University of Delhi.
 A static site. No build step, no server, no account. It installs to a phone
 home screen and works with no signal.
 
-## Editing your timetable
+## Editing your timetable, in the app
 
-Everything you would ever want to change lives in `js/data.js`:
+Nobody has to touch the code. On the Schedule screen, **+** adds a class and
+tapping any class opens it, where **Edit this class** changes the name, teacher,
+sticker, room, start and end time, class code, colour, and whether it is a
+practical.
+
+Every edit asks what it applies to:
+
+- **Every week**, which changes the weekly slot itself.
+- **Just that date**, which moves or cancels one occurrence and leaves the rest
+  of the term alone. A cancelled class still shows on that day, struck through,
+  so you can see it was cancelled and put it back.
+
+Two classes with the same name are treated as the same paper, so they share a
+colour, a code and a sticker, and their attendance adds up together.
+
+Tapping your profile picture opens your name, your picture, and the upload
+option below. Tapping the picture tile on the home screen swaps that picture for
+anything off the camera roll, and offers the frog back afterwards.
+
+A class can be any of eleven colours. Adding one to `COLORS` in
+`js/schedule.js` also needs a matching `--<name>-bg` and `--<name>-ink` in the
+stylesheet, or the class comes out with no colour at all.
+
+## Uploading a timetable
+
+Profile picture, then **Upload a timetable**. The file is read on the phone
+itself and nothing is uploaded anywhere.
+
+| Works | Notes |
+| --- | --- |
+| `.xlsx` | Excel. Google Sheets and Numbers both export to it. |
+| `.docx` | Word, where the timetable is a table rather than typed out as lines. |
+| `.csv` `.txt` `.tsv` | One class per line, or a pasted week grid. |
+
+Either shape is understood: a week grid with days down one side and times along
+the other, either way round, or one class per row under a header naming the
+columns. Merged cells are handled, so a double period comes through as one block
+rather than two. A bare `1:30` is read as half one in the afternoon, because
+college days run 8am to 8pm.
+
+**A photo, a screenshot or a PDF cannot be read.** That needs text recognition,
+which an app with no backend has nowhere to run. Use the file the timetable came
+from, or paste it as text.
+
+An import always stops at a preview first, and never writes anything until you
+confirm. Real timetable files are messy, so expect to fix a couple of entries
+afterwards by tapping them. Attendance you have already marked is always kept.
+
+An import replaces the whole week and there is no undo, on purpose: a "restore
+the original" button sitting next to it is a one tap way to lose a term of
+edits. To start over, clear the site data for the app in browser settings.
+
+## Editing the shipped timetable, in the code
+
+`js/data.js` is the timetable new installs start from. The app copies it into
+the device on first open and reads only the copy afterwards, so editing
+`data.js` changes what a *new* phone gets, not what an existing one shows. A
+phone already using the app keeps its own copy until its site data is cleared.
 
 - `CONFIG.studentName` should stay empty. The app asks for a name on the very
-  first open and remembers it on that device. Filling this in skips the prompt.
-- `SUBJECTS` is each paper once, with its colour and icon.
+  first open and remembers it on that device.
+- `SUBJECTS` is each paper once, with its colour and code.
 - `TIMETABLE` is the weekly grid. Times are 24 hour `"HH:MM"`.
   Gaps of ten minutes or more become break pills on their own.
 
-Nothing else needs touching. After editing, bump `CACHE` in `sw.js` so phones
-that already installed the app pick up the change instead of serving the old copy.
+After editing any file, bump `CACHE` in `sw.js` so phones that already installed
+the app pick up the change instead of serving the old copy.
+
+## How the code is laid out
+
+| File | Holds |
+| --- | --- |
+| `js/data.js` | the timetable shipped with the app |
+| `js/store.js` | this device's storage: attendance, edits, name, picture |
+| `js/schedule.js` | shared helpers, and the one place that answers "what is on this date" |
+| `js/import.js` | reading `.xlsx`, `.docx` and `.csv`, including the zip and xml |
+| `js/edit.js` | the class form, the profile, and the upload flow |
+| `js/app.js` | drawing the two screens |
+
+Nothing outside `schedule.js` reads `data.js` directly, because by the time the
+app draws anything the student may have replaced the timetable entirely.
 
 ## Adding quotes
 
@@ -36,8 +107,12 @@ A class you never marked counts as unknown, not as an absence.
 
 ## Images
 
-`img/avatar.png` is the fixed profile picture and there is no way to change it
-in the app. `icons/` holds the home screen icons. Both were cut from source
+`img/avatar.png` is the profile picture new installs start with. Tapping it in
+the app replaces it with one off the camera roll, redrawn to 192px and kept on
+the device. Class stickers work the same way: pick one of the drawings in
+`img/subjects/`, pick an emoji, or upload a picture, which is redrawn to 128px.
+
+`icons/` holds the home screen icons. Both were cut from source
 images with `System.Drawing` rather than by hand, so to swap either one, replace
 the source and regenerate at 192, 512 and 180, plus a maskable 512 whose artwork
 sits inside the middle 70 percent so phones can crop the edge safely.

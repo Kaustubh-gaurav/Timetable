@@ -1,6 +1,6 @@
 /* Offline shell. Bump CACHE when you change any file below,
    otherwise phones keep serving the old copy.                 */
-const CACHE = "timetable-v19";
+const CACHE = "timetable-v21";
 
 const SHELL = [
   "./",
@@ -9,6 +9,9 @@ const SHELL = [
   "js/data.js",
   "js/quotes.js",
   "js/store.js",
+  "js/schedule.js",
+  "js/import.js",
+  "js/edit.js",
   "js/app.js",
   "manifest.webmanifest",
   "img/avatar.png",

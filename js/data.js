@@ -1,5 +1,14 @@
 /* ============================================================
-   YOUR DATA LIVES HERE. Edit this file, nothing else.
+   THE TIMETABLE THE APP SHIPS WITH.
+
+   This is the starting point, not the live data. On first open the app
+   copies all of it into the device's own storage and reads only that
+   copy afterwards, so a student can add, edit and delete classes, or
+   upload a different timetable entirely, without touching this file.
+
+   Editing here changes what a NEW install gets. A phone already using
+   the app picks the change up through "Restore the original" in the
+   profile sheet.
 
    Source: M.A. Psychology Semester III (2026), personal timetable,
    Department of Psychology, University of Delhi.

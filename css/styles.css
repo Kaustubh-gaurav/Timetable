@@ -21,13 +21,20 @@
 
   --radius: 16px;
 
-  /* saturated flats, always with black text on top */
+  /* saturated flats, always with black text on top. Every one of these
+     has to stay light enough for #14110f to sit on it, which is why
+     there are no dark options in here. */
   --violet-bg: #c9a7f7;  --violet-ink: #14110f;
   --blue-bg:   #7fc4fd;  --blue-ink:   #14110f;
   --green-bg:  #8fe388;  --green-ink:  #14110f;
   --yellow-bg: #ffd93d;  --yellow-ink: #14110f;
   --peach-bg:  #ffb27a;  --peach-ink:  #14110f;
   --mint-bg:   #7be0c7;  --mint-ink:   #14110f;
+  --pink-bg:   #ff9ecd;  --pink-ink:   #14110f;
+  --lime-bg:   #cdee6b;  --lime-ink:   #14110f;
+  --cyan-bg:   #7ae3ef;  --cyan-ink:   #14110f;
+  --indigo-bg: #9aa8ff;  --indigo-ink: #14110f;
+  --sand-bg:   #ebd6a4;  --sand-ink:   #14110f;
 }
 
 * { box-sizing: border-box; }
@@ -67,7 +74,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
 
 .avatar {
-  width: 52px; height: 52px; flex: none;
+  width: 52px; height: 52px; flex: none; padding: 0;
   border-radius: 50%; overflow: hidden;
   border: var(--bord);
   box-shadow: var(--shadow-sm);
@@ -77,6 +84,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   font-weight: 800; font-size: 20px;
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* It opens your name and picture, so it has to press like everything else
+   here: an instant drop into its own shadow, same as the bell beside it. */
+.avatar:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--line); }
 
 .who-text { min-width: 0; }
 .greet {
@@ -147,8 +157,13 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   text-align: left;
 }
 .tile-today { background: var(--green-bg); }
+/* The picture tile. Tapping it swaps the picture, so it presses like
+   everything else. The one it ships with is artwork that must not be
+   cropped; a photo the student picks is already square, so it fills. */
 .tile-frog { padding: 0; background: #9ba89e; }
 .tile-frog img { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; }
+.tile-frog.is-custom img { object-fit: cover; }
+.tile-frog:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--line); }
 
 .tile-top {
   display: flex; align-items: center; gap: 6px;
@@ -549,6 +564,280 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .quote-text { margin: 0; font-size: 19px; line-height: 1.35; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
 .quote-author { margin: 12px 0 0; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
 .quote-author:empty { display: none; }
+
+/* ============================================================
+   Editing: the class form, the profile, and uploading a timetable.
+   Same flat blocks, hard outlines and offset shadows as everything else.
+   ============================================================ */
+
+/* A sticker can now be an emoji instead of a picture. It has to fill the
+   same box, so each place that holds one sets its own size. */
+.sticker-emoji {
+  width: 100%; height: 100%;
+  display: grid; place-items: center;
+  line-height: 1;
+  font-size: 30px;
+  user-select: none;
+}
+.mini-icon .sticker-emoji { font-size: 32px; }
+.cc-sticker .sticker-emoji { font-size: 74px; }
+.sh-icon .sticker-emoji { font-size: 38px; }
+
+/* ---------------- add a class ---------------- */
+.sched-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.add-btn {
+  flex: none; width: 48px; height: 48px; margin-top: 4px;
+  border-radius: 50%;
+  background: var(--violet-bg);
+  border: var(--bord); box-shadow: var(--shadow-sm);
+  display: grid; place-items: center; color: var(--ink);
+}
+.add-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--line); }
+
+.empty-add {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin: 14px auto 0;
+  padding: 9px 14px; border-radius: 999px;
+  background: var(--yellow-bg); color: var(--ink);
+  font-size: 11.5px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .05em;
+  border: 2px solid var(--line); box-shadow: var(--shadow-sm);
+}
+.empty-add:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--line); }
+
+/* A cancelled class is still shown, drained and struck through, because
+   knowing it was cancelled is the whole point of cancelling it. */
+.class-card.is-off .cc-name { text-decoration: line-through; }
+.class-card.is-off .cc-sticker { opacity: .35; }
+.cc-mark.off { background: var(--ink); color: #fff; }
+
+/* ---------------- the form sheet ---------------- */
+.sheet-form { max-height: 92vh; }
+
+.form-title { margin: 0 0 16px; font-size: 24px; font-weight: 900; letter-spacing: -.035em; }
+.form-note { margin: 0 0 14px; font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1.35; }
+.form-err {
+  margin: 0 0 12px; padding: 11px 13px;
+  background: #ff8a8a; color: var(--ink);
+  border: 2px solid var(--line); border-radius: 12px;
+  font-size: 13px; font-weight: 800;
+}
+.form-sep {
+  margin: 24px 0 12px;
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .09em;
+  color: var(--ink-2);
+  border-top: 2px solid var(--line); padding-top: 14px;
+}
+
+.fld { display: block; margin-bottom: 14px; }
+.fld-k {
+  display: block; margin-bottom: 6px;
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .07em;
+  color: var(--ink-2);
+}
+.fld-v, .fld-area {
+  width: 100%; font: inherit; font-size: 16px; font-weight: 700;
+  padding: 13px 14px; border-radius: 12px;
+  border: var(--bord); background: var(--bg); color: var(--ink);
+  outline: none;
+}
+.fld-v:focus, .fld-area:focus { box-shadow: var(--shadow-sm); }
+.fld-v::placeholder, .fld-area::placeholder { color: var(--ink-3); font-weight: 600; }
+.fld-area { resize: vertical; line-height: 1.4; margin-bottom: 14px; }
+/* Safari draws its own inset shadow and centres the text in a time input. */
+input[type="time"] { -webkit-appearance: none; appearance: none; min-height: 50px; text-align: left; }
+
+.fld-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fld-row .fld { margin-bottom: 14px; }
+
+/* ---------------- pickers ---------------- */
+.scope { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.scope-btn {
+  padding: 12px 8px; border-radius: 12px;
+  background: var(--card); color: var(--ink);
+  border: var(--bord); box-shadow: var(--shadow-sm);
+  font-size: 12.5px; font-weight: 800; letter-spacing: -.01em;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.scope-btn.is-on { background: var(--ink); color: #fff; border-color: #fff; }
+
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 16px; }
+.day-btn {
+  padding: 10px 0; border-radius: 10px;
+  background: var(--card); color: var(--ink);
+  border: 2px solid var(--line);
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .02em;
+}
+.day-btn.is-on { background: var(--ink); color: #fff; border-color: #fff; box-shadow: var(--shadow-sm); }
+
+.toggle {
+  display: flex; align-items: center; gap: 11px; width: 100%;
+  padding: 13px 14px; margin-bottom: 18px;
+  border-radius: 12px;
+  background: var(--card); color: var(--ink);
+  border: var(--bord); box-shadow: var(--shadow-sm);
+  font-size: 14px; font-weight: 800; text-align: left;
+}
+.toggle-box {
+  width: 24px; height: 24px; flex: none;
+  border: 2px solid var(--line); border-radius: 7px;
+  background: var(--bg);
+  display: grid; place-items: center; color: transparent;
+}
+.toggle.is-on { background: var(--green-bg); }
+.toggle.is-on .toggle-box { background: var(--ink); color: #fff; }
+
+/* Stickers scroll sideways. There are a lot of them and a wrapped grid
+   would push the Save button off the bottom of the screen. */
+.picks {
+  display: flex; gap: 8px; margin-bottom: 18px;
+  padding: 3px 3px 8px;
+  overflow-x: auto; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.picks::-webkit-scrollbar { display: none; }
+.pick {
+  flex: 0 0 auto; width: 52px; height: 52px;
+  border-radius: 12px; padding: 5px;
+  background: var(--card); color: var(--ink);
+  border: 2px solid var(--line);
+  display: grid; place-items: center;
+}
+.pick .sticker { width: 100%; height: 100%; }
+.pick .sticker-emoji { font-size: 26px; }
+.pick.is-on { background: var(--yellow-bg); box-shadow: var(--shadow-sm); }
+.pick-none { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.pick-up { background: var(--mint-bg); }
+
+/* Eleven of these will not sit on one line on a phone, so they wrap. */
+.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 20px; }
+.swatch {
+  width: 100%; height: 44px; border-radius: 12px;
+  border: var(--bord);
+}
+.swatch.is-on { box-shadow: var(--shadow-sm); transform: translate(-1px, -1px); border-width: 4px; }
+
+/* Every pressable block in this app drops into its own shadow. These
+   used to repaint the form on tap, which swapped the element out mid
+   press and swallowed the animation, so they update in place now. */
+.toggle:active, .scope-btn:active {
+  transform: translate(3px, 3px); box-shadow: 0 0 0 var(--line);
+}
+.day-btn:active, .pick:active, .swatch:active {
+  transform: translate(2px, 2px); box-shadow: 0 0 0 var(--line);
+}
+.swatch.is-on:active { transform: translate(1px, 1px); }
+
+/* ---------------- buttons ---------------- */
+.btn-primary, .btn-secondary, .btn-danger {
+  display: block; width: 100%;
+  padding: 15px; margin-top: 6px;
+  border-radius: 12px;
+  font-size: 15px; font-weight: 900;
+  text-transform: uppercase; letter-spacing: .05em;
+  border: var(--bord); box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.btn-primary { background: var(--yellow-bg); }
+.btn-secondary { background: var(--card); }
+.btn-danger { background: #ff8a8a; margin-top: 12px; font-size: 13px; }
+.btn-primary:active, .btn-secondary:active, .btn-danger:active {
+  transform: translate(4px, 4px); box-shadow: 0 0 0 var(--line);
+}
+
+.row-btn {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 13px 14px; margin-bottom: 10px;
+  border-radius: 12px; text-align: left;
+  background: var(--card); color: var(--ink);
+  border: var(--bord); box-shadow: var(--shadow-sm);
+}
+.row-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--line); }
+.row-btn > span { flex: 1; min-width: 0; }
+.row-btn strong { display: block; font-size: 14px; font-weight: 800; letter-spacing: -.015em; }
+.row-btn small { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); margin-top: 1px; }
+.row-btn > .ic:first-child { flex: none; }
+
+/* ---------------- profile ---------------- */
+.prof { text-align: center; margin-bottom: 18px; }
+.prof-pic {
+  position: relative;
+  width: 92px; height: 92px; margin: 0 auto 10px;
+  border-radius: 50%;
+  border: var(--bord-thick); box-shadow: var(--shadow);
+  background: var(--peach-bg);
+  display: block; padding: 0;
+}
+.prof-pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.prof-cam {
+  position: absolute; right: -4px; bottom: -4px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--yellow-bg); color: var(--ink);
+  border: 2.5px solid var(--line);
+  display: grid; place-items: center;
+}
+.prof-pic:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--line); }
+.prof .form-note { margin-bottom: 0; }
+
+/* ---------------- the home screen picture ---------------- */
+.tile-preview {
+  display: block; width: 100%; max-width: 240px;
+  margin: 0 auto 18px; padding: 0;
+  aspect-ratio: 1 / 1; overflow: hidden;
+  background: #9ba89e;
+  border: var(--bord-thick); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.tile-preview img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.tile-preview.is-custom img { object-fit: cover; }
+.tile-preview:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--line); }
+
+/* ---------------- upload ---------------- */
+.fmt {
+  background: var(--bg);
+  border: var(--bord); border-radius: var(--radius);
+  padding: 14px 15px; margin-bottom: 16px;
+}
+.fmt-k {
+  font-size: 10.5px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .08em;
+  color: var(--ink-2); margin-bottom: 7px;
+}
+.fmt-list { margin: 0 0 14px; padding-left: 18px; }
+.fmt-list li { font-size: 12.5px; font-weight: 600; color: var(--ink-2); line-height: 1.5; }
+.fmt-list b { font-weight: 900; color: var(--ink); }
+.fmt-no { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--ink-2); line-height: 1.45; }
+
+/* ---------------- import preview ---------------- */
+.prev {
+  border: var(--bord); border-radius: var(--radius);
+  background: var(--bg);
+  padding: 4px 14px 14px; margin-bottom: 16px;
+  max-height: 46vh; overflow-y: auto;
+}
+.prev-day + .prev-day { border-top: 2px solid var(--line); margin-top: 12px; }
+.prev-k {
+  font-size: 10.5px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .08em;
+  color: var(--ink-2); padding: 12px 0 8px;
+}
+.prev-row { display: flex; gap: 11px; padding: 6px 0; align-items: baseline; }
+.prev-t {
+  flex: none; width: 48px;
+  font-size: 12px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.prev-row > span:last-child { min-width: 0; }
+.prev-row b { font-size: 13.5px; font-weight: 800; letter-spacing: -.015em; }
+.prev-row small { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.prev-tag {
+  margin-left: 6px; padding: 2px 6px; border-radius: 999px;
+  background: var(--ink); color: #fff;
+  font-size: 9px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
