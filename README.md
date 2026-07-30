@@ -67,11 +67,16 @@ timetable packed into the URL itself, since there is no server to put it on.
 Whoever opens it sees the same preview an upload gets and is asked before
 anything is replaced.
 
-The classes, their colours and their stickers travel. Attendance, names and
-profile pictures never do. Stickers uploaded as pictures are left out, because
-a single one would be thousands of characters of link; emoji and the bundled
-stickers cost almost nothing. The current 26 class timetable makes a 715
-character link.
+The classes, their colours and their stickers all travel. Attendance, names and
+profile pictures never do. The current 26 class timetable makes a **715
+character** link.
+
+Pictures uploaded as stickers travel too, redrawn to 64px first, but they are
+almost all of the link's length: roughly **1500 characters each**, against 715
+for an entire timetable. The share sheet has a switch to leave them out, on by
+default, and shows the character count either way. Nothing breaks at these
+sizes, since a hash is never sent to the server, but a very long link can get
+shortened by whatever app it is pasted into.
 
 **This feature is meant to be removed.** It lives entirely in `js/share.js`.
 Deleting it means deleting three things:
@@ -87,7 +92,9 @@ gone. The leftovers are two guard lines, one CSS block and one icon, all marked
 
 Anything arriving through a link is treated as hostile. Lengths are capped, days
 and times must be in range, and the colour has to be one the stylesheet defines,
-because it is written straight into a `style` attribute.
+because it is written straight into a `style` attribute. An incoming picture has
+to be webp, png or jpeg; **svg is refused**, since an svg can carry script and
+the string goes straight into an `img src`.
 
 ## Editing the shipped timetable, in the code
 
@@ -138,8 +145,22 @@ A class you never marked counts as unknown, not as an absence.
 
 `img/avatar.png` is the profile picture new installs start with. Tapping it in
 the app replaces it with one off the camera roll, redrawn to 192px and kept on
-the device. Class stickers work the same way: pick one of the drawings in
-`img/subjects/`, pick an emoji, or upload a picture, which is redrawn to 128px.
+the device.
+
+Class stickers are one of three things: a drawing from `img/subjects/`, an
+emoji, or a picture you upload, which is redrawn to 128px. An uploaded one is
+kept in a drawer of up to 24, so it can go on a second class without uploading
+it again, and each carries an **x** in the picker to throw it out. Deleting one
+takes it off every class wearing it, since otherwise it would sit there with no
+way left to change it.
+
+`img/subjects/<key>.png` is keyed to the subject of the same name in `data.js`.
+`internship` deliberately has no file. Because an import writes its own subject
+names, a replaced timetable used to come back with no artwork at all; names are
+now matched loosely against the shipped ones, so
+`": Psychotherapeutic Interventions IB Sec-A:106"` still finds its drawing.
+**Put the original stickers back** in the profile sheet does the same pass over
+an existing timetable, leaving emoji and uploaded pictures alone.
 
 `icons/` holds the home screen icons. Both were cut from source
 images with `System.Drawing` rather than by hand, so to swap either one, replace

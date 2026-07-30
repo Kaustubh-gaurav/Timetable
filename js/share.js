@@ -16,6 +16,8 @@ const SHARE_PREFIX = "#t=";
 const SHARE_MAX_CLASSES = 300;
 const SHARE_MAX_SUBJECTS = 60;
 const SHARE_MAX_DECODED = 1 << 20;   // a link should never expand past a megabyte
+const SHARE_STICKER_PX = 64;         // uploaded pictures are redrawn this small to travel
+const SHARE_MAX_STICKER = 24000;     // and refused outright past this, in or out
 
 /* ---------------- bytes to url text and back ---------------- */
 function b64url(bytes) {
@@ -64,7 +66,33 @@ function shareHasUploadedStickers() {
   return false;
 }
 
-function sharePayload() {
+/* A sticker is stored at 128px for the screen. That is a kilobyte or two
+   each, and every one of those bytes becomes link, so pictures are redrawn
+   much smaller before they travel. If the canvas will not cooperate the
+   original goes instead, which is bigger but still correct. */
+function shrinkForLink(dataUrl) {
+  return new Promise((resolve) => {
+    try {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = canvas.height = SHARE_STICKER_PX;
+          const ctx = canvas.getContext("2d");
+          const scale = Math.min(SHARE_STICKER_PX / img.width, SHARE_STICKER_PX / img.height);
+          const w = img.width * scale, h = img.height * scale;
+          ctx.drawImage(img, (SHARE_STICKER_PX - w) / 2, (SHARE_STICKER_PX - h) / 2, w, h);
+          const out = canvas.toDataURL("image/webp", 0.5);
+          resolve(out.indexOf("data:image/webp") === 0 && out.length < dataUrl.length ? out : dataUrl);
+        } catch (e) { resolve(dataUrl); }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    } catch (e) { resolve(dataUrl); }
+  });
+}
+
+async function sharePayload(withPictures) {
   const subs = subjects();
   const keys = [];
   const s = [];
@@ -72,10 +100,13 @@ function sharePayload() {
     if (keys.length >= SHARE_MAX_SUBJECTS) break;
     const sub = subs[k];
     keys.push(k);
-    /* A picture someone uploaded is thousands of characters on its own,
-       which would make the link unsendable. Emoji and the stickers that
-       ship with the app cost almost nothing, so those travel. */
-    const sticker = String(sub.sticker || "").indexOf("data:") === 0 ? "" : (sub.sticker || "");
+    let sticker = sub.sticker || "";
+    if (sticker.indexOf("data:") === 0) {
+      /* An uploaded picture is by far the biggest thing in a link, so it
+         travels only when asked for, and shrunk hard when it does. */
+      sticker = withPictures ? await shrinkForLink(sticker) : "";
+      if (sticker.length > SHARE_MAX_STICKER) sticker = "";
+    }
     s.push([sub.name || "", sub.code || "", sub.color || "", sticker]);
   }
 
@@ -94,8 +125,8 @@ function sharePayload() {
   return JSON.stringify({ v: 1, s, c });
 }
 
-async function buildShareLink() {
-  const packed = await packText(sharePayload());
+async function buildShareLink(withPictures) {
+  const packed = await packText(await sharePayload(withPictures));
   const base = location.origin + location.pathname;
   return base + SHARE_PREFIX + packed;
 }
@@ -116,9 +147,16 @@ function shareDecode(json) {
 
   const subs = data.s.slice(0, SHARE_MAX_SUBJECTS).map((row) => {
     const r = Array.isArray(row) ? row : [];
-    const sticker = clip(r[3], 300);
+    /* Not clipped: half a picture is a broken picture, so one that is
+       over the limit is refused outright rather than cut down. */
+    const raw = String(r[3] == null ? "" : r[3]);
+    const sticker = raw.length <= SHARE_MAX_STICKER ? raw : "";
     const safeSticker =
       /^img\/subjects\/[a-z0-9_-]+\.png$/.test(sticker) ? sticker
+      /* A picture is allowed in, but only as one of three raster types.
+         svg is refused on purpose: an svg can carry script, and this
+         string goes straight into an img src. */
+      : /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(sticker) ? sticker
       : (sticker && sticker.length <= 8 && sticker.indexOf("data:") !== 0) ? sticker
       : "";
     return {
@@ -193,26 +231,36 @@ function shareRow() {
 }
 
 function paintShare() {
-  if (!draft.link) {
-    return '<h2 class="form-title">Share my timetable</h2>' +
-      (formError
-        ? '<p class="form-err">' + esc(formError) + "</p>"
-        : '<p class="form-note">Building the link...</p>');
-  }
-
-  const canSend = typeof navigator.share === "function";
-  return (
+  const head =
     '<h2 class="form-title">Share my timetable</h2>' +
     '<p class="form-note">Whoever opens this link is shown your timetable and asked before it replaces theirs. ' +
-      "The classes, their colours and their stickers travel with it. Your attendance, your name and your pictures stay on this phone.</p>" +
+      "The classes, their colours and their stickers travel with it. Your attendance, your name and your profile picture stay on this phone.</p>" +
 
-    (draft.dropped
-      ? '<p class="form-note">Stickers you uploaded as pictures are not included. They would make the link far too long to send. Emoji and the stickers that came with the app are.</p>'
-      : "") +
+    (draft.hasPictures
+      ? '<button class="toggle' + (draft.pictures ? " is-on" : "") + '" data-share-pics="1">' +
+          '<span class="toggle-box">' + icon("check", "ic-sm") + "</span>" +
+          "<span>Include the pictures I uploaded as stickers</span>" +
+        "</button>" +
+        '<p class="form-note">' +
+          (draft.pictures
+            ? "They are redrawn small to travel, so they will look a little softer on the other phone. They are also most of the link's length."
+            : "Emoji and the drawings that came with the app still travel. Only your uploaded pictures are being left out.") +
+        "</p>"
+      : "");
 
+  if (!draft.link) {
+    return head + (formError
+      ? '<p class="form-err">' + esc(formError) + "</p>"
+      : '<p class="form-note">Building the link...</p>');
+  }
+
+  const long = draft.link.length > 4000;
+  const canSend = typeof navigator.share === "function";
+  return (
+    head +
     '<div class="share-link">' + esc(draft.link) + "</div>" +
     '<p class="form-note">' + draft.link.length + " characters" +
-      (draft.link.length > 2000 ? ". That is long enough that some apps may cut it short. Sending the timetable as a file is safer at this size." : "") +
+      (long ? ". That is long. It will still work, but some apps shorten a link that size, so check it arrived whole." : "") +
     "</p>" +
 
     (formError ? '<p class="form-err">' + esc(formError) + "</p>" : "") +
@@ -221,15 +269,27 @@ function paintShare() {
   );
 }
 
+function refreshShareLink() {
+  draft.link = "";
+  draft.copied = false;
+  formError = "";
+  paintForm();
+  const wanted = draft.pictures;
+  buildShareLink(wanted)
+    .then((link) => {
+      if (!draft || formMode !== "share" || draft.pictures !== wanted) return;  // toggled again meanwhile
+      draft.link = link;
+      paintForm();
+    })
+    .catch((err) => { formError = (err && err.message) || "The link could not be built."; paintForm(); });
+}
+
 function openShare() {
   formMode = "share";
   formError = "";
-  draft = { link: "", dropped: shareHasUploadedStickers(), copied: false };
+  draft = { link: "", hasPictures: shareHasUploadedStickers(), pictures: true, copied: false };
   showForm();
-
-  buildShareLink()
-    .then((link) => { draft.link = link; paintForm(); })
-    .catch((err) => { formError = (err && err.message) || "The link could not be built."; paintForm(); });
+  refreshShareLink();
 }
 
 FORM_PAINTS.share = () => paintShare();
@@ -238,6 +298,14 @@ FORM_PAINTS.share = () => paintShare();
    this file exists. */
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-share-open]")) { openShare(); return; }
+
+  const pics = e.target.closest("[data-share-pics]");
+  if (pics && draft && formMode === "share") {
+    draft.pictures = !draft.pictures;
+    pics.classList.toggle("is-on", draft.pictures);
+    refreshShareLink();
+    return;
+  }
 
   if (e.target.closest("[data-share-copy]") && draft && draft.link) {
     const link = draft.link;

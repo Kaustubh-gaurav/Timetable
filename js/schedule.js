@@ -89,6 +89,33 @@ function art(sticker) {
   return '<span class="sticker sticker-emoji">' + esc(s) + "</span>";
 }
 
+/* ---------------- the drawings that ship with the app ----------------
+   One per paper in data.js, at img/subjects/<key>.png. internship has no
+   drawing yet, so it is deliberately not in this list: naming a file that
+   is not there would put a broken image on a card.                     */
+const SHIPPED_STICKERS = ["psychotherapy", "dreams", "cultural", "research", "dissertation"]
+  .map((k) => "img/subjects/" + k + ".png");
+
+const normName = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/* An imported timetable writes its own subject names, and a department
+   file tends to bury the real one in a line of section codes. Matching
+   loosely means "Psychotherapeutic Interventions IB Sec-A:106" still
+   finds the drawing that was made for it. */
+function shippedStickerFor(name) {
+  const want = normName(name);
+  if (!want) return "";
+  for (const key in SUBJECTS) {
+    const path = "img/subjects/" + key + ".png";
+    if (SHIPPED_STICKERS.indexOf(path) < 0) continue;
+    const shipped = normName(SUBJECTS[key].name);
+    if (!shipped) continue;
+    if (want === shipped) return path;
+    if (shipped.length >= 8 && (want.indexOf(shipped) >= 0 || shipped.indexOf(want) >= 0)) return path;
+  }
+  return "";
+}
+
 /* ---------------- this device's copy ---------------- */
 function subjects() { return STORE.subjects || SUBJECTS; }
 function grid() { return STORE.timetable || TIMETABLE; }
@@ -230,7 +257,7 @@ function replaceTimetable(entries) {
         name,
         code: e.code || (prev && prev.code) || "",
         color: e.color || (prev && prev.color) || COLORS[Object.keys(subs).length % COLORS.length],
-        sticker: e.sticker || (prev && prev.sticker) || "",
+        sticker: e.sticker || (prev && prev.sticker) || shippedStickerFor(name),
       };
     }
     if (e.code && !subs[key].code) subs[key].code = e.code;
@@ -249,5 +276,10 @@ function replaceTimetable(entries) {
   STORE.subjects = subs;
   STORE.timetable = week;
   STORE.except = {};
+
+  /* A picture that arrived on a shared timetable goes into the drawer too,
+     so it can be reused on other classes like any uploaded one. */
+  for (const k in subs) addSticker(subs[k].sticker);
+
   return saveStore(STORE);
 }

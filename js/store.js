@@ -11,6 +11,7 @@ function blankStore() {
     noInstall: false,
     photo: "",        // profile picture, a data url. Empty means the shipped one.
     tile: "",         // the picture tile on the home screen. Empty means the frog.
+    stickers: [],     // pictures uploaded as stickers, kept so they can be reused
     subjects: null,   // this device's copy of the papers. Null until taken.
     timetable: null,  // this device's copy of the weekly grid. Null until taken.
     except: {},       // one off changes to a single date
@@ -30,6 +31,7 @@ function loadStore() {
       noInstall: !!s.noInstall,
       photo: s.photo || "",
       tile: s.tile || "",
+      stickers: Array.isArray(s.stickers) ? s.stickers : [],
       subjects: s.subjects || null,
       timetable: s.timetable || null,
       except: s.except || {},
@@ -129,6 +131,36 @@ function setPhoto(dataUrl) { STORE.photo = dataUrl || ""; return saveStore(STORE
 
 function getTile() { return STORE.tile; }
 function setTile(dataUrl) { STORE.tile = dataUrl || ""; return saveStore(STORE); }
+
+/* ---------------- the sticker drawer ----------------
+   A picture uploaded as a sticker is kept, so it can be put on a second
+   class without being uploaded again. Bounded, because these are the
+   biggest thing in storage by far.                                   */
+const STICKER_LIMIT = 24;
+
+function getStickers() { return STORE.stickers; }
+
+function addSticker(dataUrl) {
+  if (!dataUrl || String(dataUrl).indexOf("data:") !== 0) return true;
+  if (STORE.stickers.indexOf(dataUrl) >= 0) return true;
+  STORE.stickers.unshift(dataUrl);
+  /* The oldest ones fall off the end rather than filling the device up.
+     Any class still wearing one keeps it, since the class holds its own
+     copy of the string. */
+  if (STORE.stickers.length > STICKER_LIMIT) STORE.stickers.length = STICKER_LIMIT;
+  return saveStore(STORE);
+}
+
+/* Deleting takes it off every class using it too, otherwise it would sit
+   there on screen with no way left to change it. */
+function removeSticker(dataUrl) {
+  const i = STORE.stickers.indexOf(dataUrl);
+  if (i >= 0) STORE.stickers.splice(i, 1);
+  const subs = STORE.subjects || {};
+  for (const k in subs) if (subs[k].sticker === dataUrl) subs[k].sticker = "";
+  if (STORE.tile === dataUrl) STORE.tile = "";
+  return saveStore(STORE);
+}
 
 function getNoInstall() { return STORE.noInstall; }
 function setNoInstall() { STORE.noInstall = true; saveStore(STORE); }

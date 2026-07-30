@@ -712,6 +712,23 @@ input[type="time"] { -webkit-appearance: none; appearance: none; min-height: 50p
 .pick-none { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .pick-up { background: var(--mint-bg); }
 
+/* A picture you uploaded carries a way to throw it out. The x sits beside
+   the button rather than inside it, since a button cannot hold a button. */
+.pick-wrap { position: relative; flex: 0 0 auto; display: block; padding-top: 6px; }
+.pick-wrap .pick { margin: 0; }
+.pick-x {
+  position: absolute; top: 0; right: -4px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #ff8a8a; color: var(--ink);
+  border: 2px solid var(--line);
+  display: grid; place-items: center;
+  cursor: pointer;
+}
+.pick-x .ic { width: 10px; height: 10px; }
+.pick-x:active { transform: translate(1px, 1px); }
+/* The row scrolls, so the x needs room above it or it gets clipped away. */
+.picks { padding-top: 2px; }
+
 /* Eleven of these will not sit on one line on a phone, so they wrap. */
 .swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 20px; }
 .swatch {

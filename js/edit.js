@@ -6,14 +6,6 @@
    single thing to open, close and style rather than four.
    ============================================================ */
 
-const BUNDLED_STICKERS = [
-  "img/subjects/psychotherapy.png",
-  "img/subjects/dreams.png",
-  "img/subjects/cultural.png",
-  "img/subjects/research.png",
-  "img/subjects/dissertation.png",
-];
-
 const EMOJI = [
   "📚", "🧠", "🧪", "🔬", "📐", "📊", "🧮", "💻", "🎨", "🎭",
   "🎵", "🎬", "📷", "✏️", "📝", "📖", "🗂️", "🔭", "🌍", "🌱",
@@ -103,18 +95,31 @@ function field(label, key, opts) {
 }
 
 function stickerPicker() {
-  const cell = (value, extra) =>
-    '<button class="pick' + (draft.sticker === value ? " is-on" : "") + '" data-ed-sticker="' + esc(value) + '"' +
-      (extra || "") + ">" + art(value) + "</button>";
+  const cell = (value) =>
+    '<button class="pick' + (draft.sticker === value ? " is-on" : "") + '" data-ed-sticker="' + esc(value) + '">' +
+      art(value) + "</button>";
+
+  /* An uploaded picture is kept in the drawer, so it can go on a second
+     class without being uploaded again, and carries an x to throw it out. */
+  const mine = getStickers().map((s) =>
+    '<span class="pick-wrap">' + cell(s) +
+      '<span class="pick-x" role="button" tabindex="0" aria-label="Delete this sticker" ' +
+        'data-ed-stickerdel="' + esc(s) + '">' + icon("cross", "ic-sm") + "</span>" +
+    "</span>").join("");
+
+  /* A picture that arrived on a shared timetable is worn by the class but
+     is not in the drawer, so it still needs somewhere to show as chosen. */
+  const orphan = draft.sticker && draft.sticker.indexOf("data:") === 0 &&
+    getStickers().indexOf(draft.sticker) < 0 ? cell(draft.sticker) : "";
 
   return (
     '<div class="fld-k">Sticker</div>' +
     '<div class="picks">' +
       '<button class="pick pick-none' + (!draft.sticker ? " is-on" : "") + '" data-ed-sticker="">None</button>' +
-      '<button class="pick pick-up" data-ed-upload="sticker">' + icon("upload") + "</button>" +
-      (draft.sticker && draft.sticker.indexOf("data:") === 0 ? cell(draft.sticker) : "") +
-      BUNDLED_STICKERS.map((s) => cell(s)).join("") +
-      EMOJI.map((s) => cell(s)).join("") +
+      '<button class="pick pick-up" data-ed-upload="sticker" aria-label="Upload a picture">' + icon("upload") + "</button>" +
+      orphan + mine +
+      SHIPPED_STICKERS.map(cell).join("") +
+      EMOJI.map(cell).join("") +
     "</div>"
   );
 }
@@ -273,9 +278,32 @@ function paintProfile() {
       icon("upload") + "<span><strong>Upload a timetable</strong>" +
       "<small>Excel, Word, CSV or text</small></span>" + icon("chevron", "ic-sm") +
     "</button>" +
+    '<button class="row-btn" data-ed-restoreart="1">' +
+      icon("undo") + "<span><strong>Put the original stickers back</strong>" +
+      "<small>Reattaches the drawings to classes whose names match</small></span>" +
+      icon("chevron", "ic-sm") +
+    "</button>" +
     /* share link: supplied by js/share.js, absent if that file is gone */
     (typeof shareRow === "function" ? shareRow() : "")
   );
+}
+
+/* An import writes its own subject names, so before the names were matched
+   loosely a replaced timetable came back with no artwork on it at all.
+   This walks the papers and puts the shipped drawings back wherever a name
+   matches. An emoji or a picture chosen on purpose is left alone. */
+function restoreShippedStickers() {
+  const subs = subjects();
+  let n = 0;
+  for (const key in subs) {
+    const chosen = String(subs[key].sticker || "");
+    const deliberate = chosen && chosen.indexOf("img/subjects/") !== 0;
+    if (deliberate) continue;
+    const match = shippedStickerFor(subs[key].name);
+    if (match && match !== chosen) { subs[key].sticker = match; n++; }
+  }
+  saveStore(STORE);
+  return n;
 }
 
 function saveProfile() {
@@ -459,7 +487,9 @@ function applyPhoto() {
    rest of the form. Cheaper than a repaint, and it leaves the pressed
    button on screen long enough for its press animation to be seen. */
 function selectOne(el, attr) {
-  const group = el.parentElement;
+  /* Not the parent: an uploaded sticker sits inside a wrapper so it can
+     carry a delete x, so the row itself has to be found. */
+  const group = (el.closest && el.closest(".picks, .swatches, .days")) || el.parentElement;
   if (group) group.querySelectorAll("[data-ed-" + attr + "]").forEach((b) => b.classList.remove("is-on"));
   el.classList.add("is-on");
 }
@@ -521,9 +551,24 @@ document.addEventListener("click", (e) => {
   if (upload === "sticker") {
     pickFile("image/*", (file) => {
       shrinkImage(file, 128, false)
-        .then((url) => { draft.sticker = url; formError = ""; paintForm(); })
+        .then((url) => {
+          draft.sticker = url;
+          formError = addSticker(url) ? "" : "This device is out of storage, so the sticker was not kept for reuse.";
+          paintForm();
+        })
         .catch((err) => { formError = err.message; paintForm(); });
     });
+    return;
+  }
+
+  const del = e.target.closest("[data-ed-stickerdel]");
+  if (del && draft) {
+    const url = del.dataset.edStickerdel;
+    if (!confirm("Delete this sticker? It comes off any class using it.")) return;
+    removeSticker(url);
+    if (draft.sticker === url) draft.sticker = "";
+    paintForm();
+    render();
     return;
   }
   if (upload === "photo") {
@@ -567,6 +612,17 @@ document.addEventListener("click", (e) => {
   if (save === "tile") { saveTile(); return; }
 
   if (hit("delete")) { deleteFromForm(); return; }
+
+  if (hit("restoreart")) {
+    const n = restoreShippedStickers();
+    formError = n
+      ? ""
+      : "Nothing to put back. No paper's name matched one of the drawings that ship with the app.";
+    if (n) closeForm();
+    else paintForm();
+    render();
+    return;
+  }
 
   /* ways in from the rest of the app */
   if (e.target.closest("#avatar")) { openForm("profile", {}); return; }
