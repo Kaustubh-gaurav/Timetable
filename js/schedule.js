@@ -120,10 +120,19 @@ function shippedStickerFor(name) {
 function subjects() { return STORE.subjects || SUBJECTS; }
 function grid() { return STORE.timetable || TIMETABLE; }
 
-/* Runs once, on the first open after this version lands. Everything
-   downstream can then assume every class has an id.                  */
+/* Takes this device's copy of the shipped timetable. Runs on a first
+   open, and again whenever CONFIG.timetableVersion goes up, which is how
+   a corrected timetable reaches phones that are already carrying one.
+   Everything downstream can then assume every class has an id.
+
+   A bump does overwrite whatever the student had, edits included. That is
+   the point of it, and why it is a number somebody has to raise on
+   purpose rather than something that happens on every deploy. What they
+   cannot get back is protected: attendance, their name, their pictures
+   and their sticker drawer all live elsewhere and are not touched. */
 function ownTimetable() {
-  if (STORE.timetable && STORE.subjects) return;
+  const version = CONFIG.timetableVersion || 1;
+  if (STORE.timetable && STORE.subjects && STORE.builtFrom === version) return;
   const subs = {};
   for (const k in SUBJECTS) {
     subs[k] = Object.assign({ sticker: "img/subjects/" + k + ".png" }, SUBJECTS[k]);
@@ -134,6 +143,10 @@ function ownTimetable() {
   });
   STORE.subjects = subs;
   STORE.timetable = week;
+  /* Every class just got a new id, so any one off change still stored is
+     pointing at a class that no longer exists. */
+  STORE.except = {};
+  STORE.builtFrom = version;
   saveStore(STORE);
 }
 

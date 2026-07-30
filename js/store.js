@@ -15,6 +15,7 @@ function blankStore() {
     subjects: null,   // this device's copy of the papers. Null until taken.
     timetable: null,  // this device's copy of the weekly grid. Null until taken.
     except: {},       // one off changes to a single date
+    builtFrom: 0,     // which CONFIG.timetableVersion this copy was taken from
     seq: 1,           // counter behind class ids
   };
 }
@@ -35,6 +36,7 @@ function loadStore() {
       subjects: s.subjects || null,
       timetable: s.timetable || null,
       except: s.except || {},
+      builtFrom: s.builtFrom || 0,
       seq: s.seq || 1,
     };
   } catch (e) {

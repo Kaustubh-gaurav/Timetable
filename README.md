@@ -100,8 +100,18 @@ the string goes straight into an `img src`.
 
 `js/data.js` is the timetable new installs start from. The app copies it into
 the device on first open and reads only the copy afterwards, so editing
-`data.js` changes what a *new* phone gets, not what an existing one shows. A
-phone already using the app keeps its own copy until its site data is cleared.
+`data.js` on its own changes what a *new* phone gets, not what an existing one
+shows.
+
+To push a corrected timetable onto phones that already have one, raise
+**`CONFIG.timetableVersion`**. Each device records which version it copied, so a
+higher number makes it take the shipped timetable again the next time it opens.
+
+Be deliberate about it. A bump overwrites whatever that student was carrying,
+including classes they added or edited and single dates they cancelled. What
+they cannot recreate is kept: attendance, their name, their pictures and their
+sticker drawer all live elsewhere and are not touched. Do not raise it for a
+change only new installs need.
 
 - `CONFIG.studentName` should stay empty. The app asks for a name on the very
   first open and remembers it on that device.

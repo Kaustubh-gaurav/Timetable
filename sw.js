@@ -1,6 +1,6 @@
 /* Offline shell. Bump CACHE when you change any file below,
    otherwise phones keep serving the old copy.                 */
-const CACHE = "timetable-v24";
+const CACHE = "timetable-v25";
 
 const SHELL = [
   "./",

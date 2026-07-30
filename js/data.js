@@ -27,6 +27,17 @@ const CONFIG = {
 
   // Used only to colour the attendance figure green or red.
   attendanceThreshold: 75,
+
+  // Bump this when the timetable below changes and every phone should be
+  // made to take the new one. Each device remembers which version it
+  // copied, so raising this number replaces what it is carrying the next
+  // time it opens, INCLUDING any classes the student added or edited and
+  // any single dates they cancelled.
+  //
+  // Attendance, their name, their pictures and their stickers are kept.
+  //
+  // Leave it alone for a change only new installs need to see.
+  timetableVersion: 2,
 };
 
 /* Every paper you take, once.
