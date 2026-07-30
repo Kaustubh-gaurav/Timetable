@@ -223,11 +223,14 @@ function replaceTimetable(entries) {
       let prev = null;
       for (const k in old) if (String(old[k].name).toLowerCase() === name.toLowerCase()) { prev = old[k]; key = k; break; }
       if (!key) { key = slugify(name); let n = 2; while (subs[key]) key = slugify(name) + "-" + n++; }
+      /* A shared timetable brings its own colours and stickers. A file
+         never does, so those fall back to whatever this device already
+         used for a paper of that name, then to the next colour along. */
       subs[key] = {
         name,
         code: e.code || (prev && prev.code) || "",
-        color: (prev && prev.color) || COLORS[Object.keys(subs).length % COLORS.length],
-        sticker: (prev && prev.sticker) || "",
+        color: e.color || (prev && prev.color) || COLORS[Object.keys(subs).length % COLORS.length],
+        sticker: e.sticker || (prev && prev.sticker) || "",
       };
     }
     if (e.code && !subs[key].code) subs[key].code = e.code;

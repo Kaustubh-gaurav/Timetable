@@ -23,22 +23,33 @@ const EMOJI = [
 
 let formMode = null;   // class | profile | import | preview
 let draft = null;      // the class being written, or the profile being edited
-let pending = null;    // classes parsed from a file, waiting to be confirmed
+let pending = null;    // classes parsed from a file or a link, waiting to be confirmed
+let pendingTitle = ""; // what the preview screen calls them
 let formError = "";
 
-/* ---------------- opening and closing ---------------- */
-function openForm(mode, ctx) {
-  formMode = mode;
-  formError = "";
-  if (mode === "class") draft = classDraft(ctx);
-  if (mode === "profile") draft = { name: getName(), photo: getPhoto() };
-  if (mode === "tile") draft = { tile: getTile() };
-  if (mode === "import") draft = { text: "" };
+/* ---------------- opening and closing ----------------
+   Screens are looked up rather than listed in an if chain, so a file
+   that is not loaded simply has no screen instead of breaking one. */
+const FORM_DRAFTS = {
+  class: (ctx) => classDraft(ctx),
+  profile: () => ({ name: getName(), photo: getPhoto() }),
+  tile: () => ({ tile: getTile() }),
+  import: () => ({ text: "" }),
+};
 
+function showForm() {
   paintForm();
   $("#scrim").hidden = false;
   $("#form").hidden = false;
   requestAnimationFrame(() => { $("#scrim").classList.add("show"); $("#form").classList.add("show"); });
+}
+
+function openForm(mode, ctx) {
+  formMode = mode;
+  formError = "";
+  const make = FORM_DRAFTS[mode];
+  if (make) draft = make(ctx || {});
+  showForm();
 }
 
 function closeForm() {
@@ -261,7 +272,9 @@ function paintProfile() {
     '<button class="row-btn" data-ed-open="import">' +
       icon("upload") + "<span><strong>Upload a timetable</strong>" +
       "<small>Excel, Word, CSV or text</small></span>" + icon("chevron", "ic-sm") +
-    "</button>"
+    "</button>" +
+    /* share link: supplied by js/share.js, absent if that file is gone */
+    (typeof shareRow === "function" ? shareRow() : "")
   );
 }
 
@@ -341,7 +354,7 @@ function paintPreview() {
   const days = WEEK_ORDER.filter((d) => byDay[d]);
 
   return (
-    '<h2 class="form-title">Does this look right?</h2>' +
+    '<h2 class="form-title">' + esc(pendingTitle || "Does this look right?") + "</h2>" +
     '<p class="form-note">' + pending.length + (pending.length === 1 ? " class" : " classes") +
       " across " + days.length + (days.length === 1 ? " day" : " days") + ", " +
       Object.keys(names).length + " papers. Anything the file got wrong can be fixed afterwards by tapping the class." +
@@ -365,12 +378,15 @@ function paintPreview() {
     '<p class="form-note">This replaces your whole timetable. Attendance you have already marked is kept.</p>' +
     (formError ? '<p class="form-err">' + esc(formError) + "</p>" : "") +
     '<button class="btn-primary" data-ed-commit="1">Use this timetable</button>' +
-    '<button class="btn-secondary" data-ed-open="import">Back</button>'
+    (pendingTitle
+      ? '<button class="btn-secondary" data-ed-close="1">No thanks</button>'
+      : '<button class="btn-secondary" data-ed-open="import">Back</button>')
   );
 }
 
-function acceptParsed(entries) {
+function acceptParsed(entries, title) {
   pending = entries;
+  pendingTitle = title || "";
   formMode = "preview";
   formError = "";
   paintForm();
@@ -449,14 +465,17 @@ function selectOne(el, attr) {
 }
 
 /* ---------------- paint ---------------- */
+const FORM_PAINTS = {
+  class: () => paintClassForm(),
+  profile: () => paintProfile(),
+  tile: () => paintTile(),
+  import: () => paintImport(),
+  preview: () => paintPreview(),
+};
+
 function paintForm() {
-  const body =
-    formMode === "class" ? paintClassForm() :
-    formMode === "profile" ? paintProfile() :
-    formMode === "tile" ? paintTile() :
-    formMode === "import" ? paintImport() :
-    formMode === "preview" ? paintPreview() : "";
-  $("#form-body").innerHTML = body;
+  const paint = FORM_PAINTS[formMode];
+  $("#form-body").innerHTML = paint ? paint() : "";
 }
 
 /* ---------------- events ---------------- */
@@ -538,6 +557,7 @@ document.addEventListener("click", (e) => {
   }
 
   if (hit("commit")) { commitImport(); return; }
+  if (hit("close")) { closeForm(); return; }
 
   if (hit("tileclear") && draft) { draft.tile = ""; formError = ""; paintForm(); return; }
 

@@ -511,6 +511,9 @@ selected = new Date();
 go("home");
 maybeAskName();
 
+/* share link: supplied by js/share.js, does nothing once that file is gone */
+if (typeof maybeOpenSharedLink === "function") maybeOpenSharedLink();
+
 /* iOS fires no install event, so offer the manual route there. */
 if (isIOS()) showInstall("ios");
 

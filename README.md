@@ -60,6 +60,35 @@ An import replaces the whole week and there is no undo, on purpose: a "restore
 the original" button sitting next to it is a one tap way to lose a term of
 edits. To start over, clear the site data for the app in browser settings.
 
+## Sharing a timetable (temporary)
+
+Profile picture, then **Share my timetable**. It produces a link with the whole
+timetable packed into the URL itself, since there is no server to put it on.
+Whoever opens it sees the same preview an upload gets and is asked before
+anything is replaced.
+
+The classes, their colours and their stickers travel. Attendance, names and
+profile pictures never do. Stickers uploaded as pictures are left out, because
+a single one would be thousands of characters of link; emoji and the bundled
+stickers cost almost nothing. The current 26 class timetable makes a 715
+character link.
+
+**This feature is meant to be removed.** It lives entirely in `js/share.js`.
+Deleting it means deleting three things:
+
+1. `js/share.js`
+2. its `<script>` tag in `index.html`
+3. its line in `SHELL` in `sw.js`
+
+Everything else degrades on its own: the row in the profile sheet and the check
+on startup both test `typeof` first, so they render nothing once the file is
+gone. The leftovers are two guard lines, one CSS block and one icon, all marked
+`share link:`. Bump `CACHE` afterwards.
+
+Anything arriving through a link is treated as hostile. Lengths are capped, days
+and times must be in range, and the colour has to be one the stylesheet defines,
+because it is written straight into a `style` attribute.
+
 ## Editing the shipped timetable, in the code
 
 `js/data.js` is the timetable new installs start from. The app copies it into
