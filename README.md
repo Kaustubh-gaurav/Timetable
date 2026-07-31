@@ -1,4 +1,4 @@
-# Timetable
+# Timetable - https://kaustubh-gaurav.github.io/Timetable/
 
 Class schedule and attendance for M.A. Psychology Semester III, Section B,
 Department of Psychology, University of Delhi.
