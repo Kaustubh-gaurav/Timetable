@@ -1,6 +1,6 @@
 /* Offline shell. Bump CACHE when you change any file below,
    otherwise phones keep serving the old copy.                 */
-const CACHE = "timetable-v26";
+const CACHE = "timetable-v27";
 
 const SHELL = [
   "./",
@@ -17,6 +17,7 @@ const SHELL = [
   "manifest.webmanifest",
   "img/avatar.png",
   "img/frog.jpg",
+  "img/paper.webp",   /* the page texture. paper-source.jpg is never fetched. */
   "img/subjects/psychotherapy.png",
   "img/subjects/dreams.png",
   "img/subjects/cultural.png",
