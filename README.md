@@ -174,42 +174,28 @@ an existing timetable, leaving emoji and uploaded pictures alone.
 
 ## The background pattern
 
-The page sits on `img/cats.webp`, a hand drawn cat print, tiled over the cream
-by `body::before`. It is anchored to the document, so **it scrolls with the
-page**. A pattern that stays put while the cards slide over it reads as a
-backdrop rather than as the surface the app is on.
+A dot grid, drawn by `body::before` in `css/styles.css`. There is no image:
+it is one `radial-gradient` dot repeated on a 22px grid, so there is nothing
+to download, nothing in the service worker shell, no tile seam, and the dots
+stay round at any pixel density.
 
-**`opacity` in that rule is the whole dial**, and it wants to stay low. The
-drawing is pure black line on white, so at full strength it stops being a
-background and starts being content. Useful range:
+**The alpha in that gradient is the whole dial.**
 
 | | |
 | --- | --- |
-| `.06` | barely there |
-| `.07` | shipped. Noticeable only if you look for it |
-| `.1` | reads as surface rather than drawing |
-| `.16` | clearly a cat print |
-| `.24`+ | competes with the cards |
+| `.12` | about the floor before it stops registering |
+| `.18` | shipped |
+| `.26`+ | starts competing with the cards |
 
-It tiles at 300px rather than using `cover`, which would scale the cats with
-the length of the page and give a busy Wednesday visibly bigger cats than a
-quiet Monday.
+It is anchored to the document, so it scrolls with the page rather than the
+cards sliding over a grid that stays put.
 
-**The drawing is not a seamless tile, and this is accepted rather than
-overlooked.** Cats bleed off all four edges and the halves do not line up, so a
-cat is cut every 300px across and every 463px down. Measured, not guessed: the
-wrapping edges score about 46 where genuinely neighbouring strips score 17. At
-`.07` it does not read. Two fixes were tried and rejected: cropping to the
-cleanest lines in the drawing shrinks the tile to 315px, tightening the repeat
-far more than the seam costs, and the emptiest column still holds ink; deleting
-every cat that touches the border tiles perfectly but leaves an empty lane at
-each join, and a regular lattice looks worse than a cut cat. **If the opacity
-ever goes above about `.16`, rebuild the tile properly rather than nudging
-these numbers.**
-
-Rebuild the asset from `img/cats-source.png` by resizing to 600px wide and
-saving as WebP at quality 80. The source is kept only so the tile can be
-re-cut; nothing fetches it and it is not in the service worker shell.
+Two photographic backgrounds came before this, a creased paper sheet and a
+hand drawn cat print, and both were dropped for the same reason: everything
+else in this skin is a flat block with a hard outline, so an organic image
+behind it reads as a photo the UI is sitting on rather than the surface the
+UI is made of. A grid agrees with that geometry. Worth remembering before
+reaching for another photo.
 
 `icons/` holds the home screen icons. Both were cut from source
 images with `System.Drawing` rather than by hand, so to swap either one, replace

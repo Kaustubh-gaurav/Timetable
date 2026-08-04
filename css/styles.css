@@ -58,33 +58,22 @@ body {
   line-height: 1.4;
 }
 
-/* ---------------- cats ----------------
+/* ---------------- dots ----------------
    The one pattern in a skin that is otherwise flat by rule. It is on the
-   page itself, never on the blocks: img/cats.webp, a hand drawn cat print,
-   multiplied into the cream.
+   page itself, never on the blocks.
 
-   opacity is the whole tuning and it wants to stay low. The drawing is pure
-   black line on white, so at full strength it is not a background at all,
-   it is content, and it argues with every card on top of it. At .07 the
-   lines land as a pale warm grey that you notice only if you look for it.
-   Useful range is about .06 to .16; past that it starts competing.
+   Drawn rather than downloaded: one radial-gradient dot on a 22px grid.
+   That means no asset to cache, no tile seam to hide, and dots that stay
+   round at any pixel density. Two photographic backgrounds came before it,
+   a creased sheet and a cat print, and both lost to the same problem:
+   everything else here is a flat block with a hard outline, and an
+   organic image behind it reads as a photo the UI is sitting on top of
+   rather than as the surface the UI is made of. A grid agrees with the
+   geometry instead of arguing with it.
 
-   It tiles rather than covering, because covering would scale the cats with
-   the length of the page and a busy Wednesday would get visibly bigger cats
-   than a quiet Monday. 300px is the tile width: it puts the cats at about
-   26px, small enough to be texture rather than illustration.
-
-   Known and accepted: the drawing is not a seamless tile. Cats bleed off
-   all four edges and the halves do not line up, so a cat is cut every 300px
-   across and every 463px down. It was measured, not guessed: the wrapping
-   edges score about 46 against 17 for genuinely neighbouring strips. At
-   this opacity it does not read. Two things were tried and rejected. Crop
-   to the cleanest lines in the drawing: the emptiest column still holds 27
-   ink pixels, and the crop would shrink the tile to 315px, which tightens
-   the repeat far more than the seam costs. Delete the cats that touch the
-   border: that tiles perfectly but leaves an empty lane at every join,
-   which is a regular lattice and reads worse than a cut cat. If the opacity
-   ever goes up, rebuild the tile properly instead of nudging these.
+   The alpha in the gradient is the whole dial. .18 reads as a deliberate
+   dot grid; below about .12 it stops registering as anything, and above
+   about .26 it starts competing with the cards.
 
    It is painted by body::before rather than by a background on body,
    because a negative z-index child paints above the body background but
@@ -92,9 +81,8 @@ body {
    covers it without a single rule naming them. Popups stay clean because
    they are opaque and sit on top, not because anything switches it off.
 
-   Absolute, not fixed, so the pattern scrolls with the page. Fixed reads
-   wrong the moment you swipe a long day: the cards slide and the cats
-   under them do not, which says backdrop rather than surface.            */
+   Absolute, not fixed, so the grid scrolls with the page rather than the
+   cards sliding over a grid that stays put.                             */
 body { position: relative; }   /* containing block for the pattern, below */
 body::before {
   content: "";
@@ -103,14 +91,13 @@ body::before {
   z-index: -1;
   pointer-events: none;
   mix-blend-mode: multiply;
-  opacity: .07;
-  background-image: url("../img/cats.webp");
-  background-size: 300px auto;
+  background-image: radial-gradient(circle, rgba(20, 17, 15, .18) 1.2px, transparent 1.6px);
+  background-size: 22px 22px;
   background-position: center top;
   background-repeat: repeat;
 }
 
-/* Printing a timetable should put ink on real paper, not cats. */
+/* Printing a timetable should put ink on real paper, not a picture of dots. */
 @media print { body::before { display: none; } }
 
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
