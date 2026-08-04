@@ -172,43 +172,43 @@ now matched loosely against the shipped ones, so
 **Put the original stickers back** in the profile sheet does the same pass over
 an existing timetable, leaving emoji and uploaded pictures alone.
 
-## The paper texture
+## The background pattern
 
-The page sits on a photograph of a real creased sheet, `img/paper.webp`, laid
-over the cream by `body::before`. It is one sheet scaled to the page, not a
-tile, because it has a fold cross in the middle that would repeat obviously.
+The page sits on `img/cats.webp`, a hand drawn cat print, tiled over the cream
+by `body::before`. It is anchored to the document, so **it scrolls with the
+page**. A pattern that stays put while the cards slide over it reads as a
+backdrop rather than as the surface the app is on.
 
-It is anchored to the document, so **it scrolls with the page**. A sheet that
-stays put while the cards slide over it reads as a backdrop, not as paper. This
-works because the pages are short: the busiest day is about 1.7 viewports and
-most are exactly one. A genuinely long scroll would need rethinking, since the
-sheet is stretched to the page rather than repeated down it.
-
-One layer, and it stays that way. A pass of generated flecks was tried on top,
-to hold some crispness at phone pixel density where the photograph goes soft.
-It worked, but it read as grit sitting on the sheet rather than as part of it.
-Soft is the right answer.
-
-Rebuild it from `img/paper-source.jpg` with:
-
-    python tools/make-paper.py 0.03
-
-The number is the only dial: how much the texture dims the cream on average, as
-a fraction. **It is a real cost.** Multiply can only darken, and the cream is
-the brand, so the whole recipe is about spending that budget well rather than
-spreading it thin.
-
-0.03 is shipped, and it is deliberately restrained. Useful range:
+**`opacity` in that rule is the whole dial**, and it wants to stay low. The
+drawing is pure black line on white, so at full strength it stops being a
+background and starts being content. Useful range:
 
 | | |
 | --- | --- |
-| `0.02` | barely there, a suggestion of a sheet |
-| `0.03` | shipped. Creases read, nothing competes with the cards |
-| `0.04` | the sheet becomes a feature of the screen |
-| `0.06`+ | the creases start reading as stains |
+| `.06` | barely there |
+| `.1` | shipped. Reads as surface, not as drawing |
+| `.16` | clearly a cat print |
+| `.24`+ | competes with the cards |
 
-`img/paper-source.jpg` is the photograph, kept only so the texture can be
-retuned. Nothing fetches it, and it is not in the service worker shell.
+It tiles at 300px rather than using `cover`, which would scale the cats with
+the length of the page and give a busy Wednesday visibly bigger cats than a
+quiet Monday.
+
+**The drawing is not a seamless tile, and this is accepted rather than
+overlooked.** Cats bleed off all four edges and the halves do not line up, so a
+cat is cut every 300px across and every 463px down. Measured, not guessed: the
+wrapping edges score about 46 where genuinely neighbouring strips score 17. At
+`.1` it does not read. Two fixes were tried and rejected: cropping to the
+cleanest lines in the drawing shrinks the tile to 315px, tightening the repeat
+far more than the seam costs, and the emptiest column still holds ink; deleting
+every cat that touches the border tiles perfectly but leaves an empty lane at
+each join, and a regular lattice looks worse than a cut cat. **If the opacity
+ever goes above about `.16`, rebuild the tile properly rather than nudging
+these numbers.**
+
+Rebuild the asset from `img/cats-source.png` by resizing to 600px wide and
+saving as WebP at quality 80. The source is kept only so the tile can be
+re-cut; nothing fetches it and it is not in the service worker shell.
 
 `icons/` holds the home screen icons. Both were cut from source
 images with `System.Drawing` rather than by hand, so to swap either one, replace
