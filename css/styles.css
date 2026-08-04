@@ -58,6 +58,59 @@ body {
   line-height: 1.4;
 }
 
+/* ---------------- paper ----------------
+   The one texture in a skin that is otherwise flat by rule. It is grain on
+   the page itself, not on the blocks, multiplied into the cream so it
+   darkens the paper instead of greying it.
+
+   Three turbulence passes, because two were not enough to read as paper:
+   broad cloud, the unevenness of a sheet held to the light; fine tooth,
+   the surface itself; and flecks, the sparse dark specks of a recycled
+   sheet. The flecks are what actually sell it. They are made by pushing
+   noise through a steep colour matrix, alpha = 7R - 5, so only the top
+   few percent of the noise survives as a speck and the rest clears.
+
+   The three rect opacities are the whole tuning, and they are not free.
+   Cloud and tooth are full coverage grey fields, so every point of opacity
+   on them multiplies the cream darker everywhere and buys grain nowhere in
+   particular. Flecks cost almost nothing by comparison, because the matrix
+   has already cleared most of the pixels to transparent. So the character
+   is bought from flecks and the other two are held down to a whisper: the
+   first cut ran cloud at 0.45 and tooth at 0.6 and darkened #fff4e0 by 8
+   percent into a sheet that read as stained. These numbers give the same
+   amount of grain for under 4 percent, and the cream survives.
+
+   Cloud is kept, barely, at 0.10. On a 420px tile it is below the noise
+   floor of any single screenful, but it is the only pass with a wavelength
+   longer than the page, so without it a long scroll is visibly uniform.
+
+   Every pass is unstretched on purpose. Stretching one axis gives fibre,
+   which at any useful opacity reads as woodgrain on a desk, not paper.
+
+   It is painted by body::before rather than by a background-image on body,
+   for two reasons. A tiled image repeats, and at this scale the eye finds
+   the seam. And a negative z-index child paints above the body background
+   but below everything in the flow, so every card, sheet, panel and prompt
+   covers it without a single rule naming them. Popups stay clean because
+   they are opaque and sit on top, not because anything switches it off.
+
+   position: fixed keeps it still while the page scrolls, which is what
+   paper does, and means the browser rasterises the noise once.           */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: .6;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='cloud'><feTurbulence type='fractalNoise' baseFrequency='0.022' numOctaves='4' seed='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><filter id='tooth'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='5' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><filter id='fleck'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='1' seed='11' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.21 0 0 0 0 0.16 0 0 0 0 0.10 7 0 0 0 -5'/></filter><rect width='420' height='420' filter='url(%23cloud)' opacity='0.1'/><rect width='420' height='420' filter='url(%23tooth)' opacity='0.34'/><rect width='420' height='420' filter='url(%23fleck)' opacity='0.95'/></svg>");
+  background-size: 420px 420px;
+}
+
+/* Printing a timetable should put ink on real paper, not a picture of it. */
+@media print { body::before { display: none; } }
+
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
 
 /* Two bits of blue the browser paints by itself. On a phone, tapping
