@@ -63,27 +63,23 @@ body {
    page itself, never on the blocks, multiplied into the cream so it shades
    the paper instead of greying it.
 
-   Two layers, and they do different jobs. img/paper.webp is a photograph of
-   a real creased sheet and carries the structure: the fold cross, the
-   crumple, the way light sits in a dent. Turbulence cannot invent that, and
-   an earlier all procedural version proved it. The fleck pass on top is
-   still worth its place, because the photograph is one sheet stretched over
-   the viewport and goes soft at phone pixel density, while the flecks are
-   generated at whatever resolution the device has. Structure from the
-   photo, crispness from the noise.
+   One layer, and it is a photograph: img/paper.webp, a real creased sheet.
+   It carries structure rather than grain, which is the thing that actually
+   reads as paper, the fold cross and the crumple and the way light sits in
+   a dent. Turbulence cannot invent that, and an earlier all procedural
+   version proved it.
 
-   The flecks are noise pushed through a steep colour matrix, alpha = 7R - 5,
-   so only the top few percent survives as a speck and the rest clears. That
-   is why they are nearly free: most pixels are already transparent, so they
-   buy specks without dragging the whole field darker.
+   It stays one layer on purpose. A generated fleck pass was tried on top,
+   to hold some crispness at phone pixel density where the photo goes soft,
+   and it did work, but it read as grit sitting on the sheet rather than as
+   part of it. Soft is the correct answer here. Do not add it back.
 
    Nothing here may cost much, because multiply only ever darkens and the
    cream is the brand. The photograph is prepared for that in
    img/paper-source.jpg -> paper.webp (see README): desaturated, so it
    cannot fight the cream's hue; clipped so its top quartile is pure white,
    since anything above white is wasted under multiply; and scaled to land
-   on exactly 4 percent mean darkening. That buys about two and a half times
-   the visible variation the procedural version managed at the same cost.
+   on exactly 3 percent mean darkening.
 
    The photo is also flattened against a very wide blur first. The sheet was
    lit unevenly and its bottom third was darker, which a fixed layer turns
@@ -110,12 +106,10 @@ body::before {
   z-index: -1;
   pointer-events: none;
   mix-blend-mode: multiply;
-  background-image:
-    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='fleck'><feTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='1' seed='11' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.21 0 0 0 0 0.16 0 0 0 0 0.10 7 0 0 0 -5'/></filter><rect width='420' height='420' filter='url(%23fleck)' opacity='0.55'/></svg>"),
-    url("../img/paper.webp");
-  background-size: 420px 420px, cover;
-  background-position: 0 0, center;
-  background-repeat: repeat, no-repeat;
+  background-image: url("../img/paper.webp");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 /* Printing a timetable should put ink on real paper, not a picture of it. */

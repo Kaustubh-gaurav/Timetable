@@ -176,21 +176,30 @@ an existing timetable, leaving emoji and uploaded pictures alone.
 
 The page sits on a photograph of a real creased sheet, `img/paper.webp`, laid
 over the cream by `body::before`. It is one sheet scaled to the viewport, not a
-tile, because it has a fold cross in the middle that would repeat obviously. A
-pass of generated flecks goes on top of it, since the photograph goes soft at
-phone pixel density and the flecks are drawn at whatever resolution the device
-has. Structure from the photo, crispness from the noise.
+tile, because it has a fold cross in the middle that would repeat obviously.
+
+One layer, and it stays that way. A pass of generated flecks was tried on top,
+to hold some crispness at phone pixel density where the photograph goes soft.
+It worked, but it read as grit sitting on the sheet rather than as part of it.
+Soft is the right answer.
 
 Rebuild it from `img/paper-source.jpg` with:
 
-    python tools/make-paper.py 0.04
+    python tools/make-paper.py 0.03
 
 The number is the only dial: how much the texture dims the cream on average, as
 a fraction. **It is a real cost.** Multiply can only darken, and the cream is
 the brand, so the whole recipe is about spending that budget well rather than
-spreading it thin. At the shipped 0.04 the texture shows about two and a half
-times the visible variation the earlier all procedural version managed for the
-same 4 percent. Past about 0.06 the creases start reading as stains.
+spreading it thin.
+
+0.03 is shipped, and it is deliberately restrained. Useful range:
+
+| | |
+| --- | --- |
+| `0.02` | barely there, a suggestion of a sheet |
+| `0.03` | shipped. Creases read, nothing competes with the cards |
+| `0.04` | the sheet becomes a feature of the screen |
+| `0.06`+ | the creases start reading as stains |
 
 `img/paper-source.jpg` is the photograph, kept only so the texture can be
 retuned. Nothing fetches it, and it is not in the service worker shell.
