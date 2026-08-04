@@ -175,17 +175,16 @@ an existing timetable, leaving emoji and uploaded pictures alone.
 ## The background pattern
 
 A dot grid, drawn by `body::before` in `css/styles.css`. There is no image:
-it is one `radial-gradient` dot repeated on a 22px grid, so there is nothing
+it is one `radial-gradient` dot repeated on an 18px grid, so there is nothing
 to download, nothing in the service worker shell, no tile seam, and the dots
 stay round at any pixel density.
 
-**The alpha in that gradient is the whole dial.**
-
-| | |
-| --- | --- |
-| `.12` | about the floor before it stops registering |
-| `.18` | shipped |
-| `.26`+ | starts competing with the cards |
+Three numbers tune it and they want to move together: the **alpha**, the
+**dot radius** and the **grid step**. Shipped is `.14` alpha, a `.9px` dot on
+`18px`. Small and close beats large and sparse, because at this size the dots
+stop being counted individually and read as tone. Below about `.12` alpha it
+stops registering; much above `.18`, or much past a `1.2px` dot, and it starts
+competing with the cards.
 
 It is anchored to the document, so it scrolls with the page rather than the
 cards sliding over a grid that stays put.

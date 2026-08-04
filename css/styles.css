@@ -62,7 +62,7 @@ body {
    The one pattern in a skin that is otherwise flat by rule. It is on the
    page itself, never on the blocks.
 
-   Drawn rather than downloaded: one radial-gradient dot on a 22px grid.
+   Drawn rather than downloaded: one radial-gradient dot on an 18px grid.
    That means no asset to cache, no tile seam to hide, and dots that stay
    round at any pixel density. Two photographic backgrounds came before it,
    a creased sheet and a cat print, and both lost to the same problem:
@@ -71,9 +71,11 @@ body {
    rather than as the surface the UI is made of. A grid agrees with the
    geometry instead of arguing with it.
 
-   The alpha in the gradient is the whole dial. .18 reads as a deliberate
-   dot grid; below about .12 it stops registering as anything, and above
-   about .26 it starts competing with the cards.
+   Three numbers tune it and they move together: the alpha, the dot radius
+   and the grid step. Small and close beats large and sparse, because at
+   this size the dots stop being counted individually and read as tone.
+   Below about .12 alpha it stops registering at all; much above .18, or
+   much past a 1.2px dot, and it starts competing with the cards.
 
    It is painted by body::before rather than by a background on body,
    because a negative z-index child paints above the body background but
@@ -91,8 +93,8 @@ body::before {
   z-index: -1;
   pointer-events: none;
   mix-blend-mode: multiply;
-  background-image: radial-gradient(circle, rgba(20, 17, 15, .18) 1.2px, transparent 1.6px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(circle, rgba(20, 17, 15, .14) .9px, transparent 1.3px);
+  background-size: 18px 18px;
   background-position: center top;
   background-repeat: repeat;
 }
