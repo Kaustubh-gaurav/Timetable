@@ -175,8 +175,14 @@ an existing timetable, leaving emoji and uploaded pictures alone.
 ## The paper texture
 
 The page sits on a photograph of a real creased sheet, `img/paper.webp`, laid
-over the cream by `body::before`. It is one sheet scaled to the viewport, not a
+over the cream by `body::before`. It is one sheet scaled to the page, not a
 tile, because it has a fold cross in the middle that would repeat obviously.
+
+It is anchored to the document, so **it scrolls with the page**. A sheet that
+stays put while the cards slide over it reads as a backdrop, not as paper. This
+works because the pages are short: the busiest day is about 1.7 viewports and
+most are exactly one. A genuinely long scroll would need rethinking, since the
+sheet is stretched to the page rather than repeated down it.
 
 One layer, and it stays that way. A pass of generated flecks was tried on top,
 to hold some crispness at phone pixel density where the photograph goes soft.

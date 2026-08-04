@@ -97,11 +97,21 @@ body {
    covers it without a single rule naming them. Popups stay clean because
    they are opaque and sit on top, not because anything switches it off.
 
-   position: fixed keeps it still while the page scrolls, which is what
-   paper does, and means the browser rasterises it once.                  */
+   Absolute, not fixed, so the sheet scrolls with the page. Fixed reads
+   wrong the moment you swipe a long day: the cards slide and the creases
+   under them do not, which says backdrop rather than paper. Anchoring it
+   to the document means the whole page moves as one thing.
+
+   That costs nothing here because these pages are short. The busiest day
+   is about 1.7 viewports and most are exactly one, so cover stretches the
+   sheet by at most a little over half again, and a page of exactly one
+   viewport lands identically to the old fixed version. If the app ever
+   grows a genuinely long scroll this has to be rethought, because cover
+   would scale the crumple with it, not repeat it.                       */
+body { position: relative; }   /* containing block for the sheet, below */
 body::before {
   content: "";
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
