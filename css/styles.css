@@ -65,9 +65,9 @@ body {
 
    opacity is the whole tuning and it wants to stay low. The drawing is pure
    black line on white, so at full strength it is not a background at all,
-   it is content, and it argues with every card on top of it. At .1 the
-   lines land as a pale warm grey and the eye reads them as surface. Useful
-   range is about .06 to .16; past that it starts competing.
+   it is content, and it argues with every card on top of it. At .07 the
+   lines land as a pale warm grey that you notice only if you look for it.
+   Useful range is about .06 to .16; past that it starts competing.
 
    It tiles rather than covering, because covering would scale the cats with
    the length of the page and a busy Wednesday would get visibly bigger cats
@@ -103,7 +103,7 @@ body::before {
   z-index: -1;
   pointer-events: none;
   mix-blend-mode: multiply;
-  opacity: .1;
+  opacity: .07;
   background-image: url("../img/cats.webp");
   background-size: 300px auto;
   background-position: center top;

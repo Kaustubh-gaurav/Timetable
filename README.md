@@ -186,7 +186,8 @@ background and starts being content. Useful range:
 | | |
 | --- | --- |
 | `.06` | barely there |
-| `.1` | shipped. Reads as surface, not as drawing |
+| `.07` | shipped. Noticeable only if you look for it |
+| `.1` | reads as surface rather than drawing |
 | `.16` | clearly a cat print |
 | `.24`+ | competes with the cards |
 
@@ -198,7 +199,7 @@ quiet Monday.
 overlooked.** Cats bleed off all four edges and the halves do not line up, so a
 cat is cut every 300px across and every 463px down. Measured, not guessed: the
 wrapping edges score about 46 where genuinely neighbouring strips score 17. At
-`.1` it does not read. Two fixes were tried and rejected: cropping to the
+`.07` it does not read. Two fixes were tried and rejected: cropping to the
 cleanest lines in the drawing shrinks the tile to 315px, tightening the repeat
 far more than the seam costs, and the emptiest column still holds ink; deleting
 every cat that touches the border tiles perfectly but leaves an empty lane at
