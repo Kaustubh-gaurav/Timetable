@@ -165,9 +165,10 @@ takes it off every class wearing it, since otherwise it would sit there with no
 way left to change it.
 
 `img/subjects/<key>.png` is keyed to the subject of the same name in `data.js`.
-`internship` deliberately has no file. Because an import writes its own subject
-names, a replaced timetable used to come back with no artwork at all; names are
-now matched loosely against the shipped ones, so
+A subject with no matching file is left out of the shipped list on purpose.
+Because an import writes its own subject names, a replaced timetable used to
+come back with no artwork at all; names are now matched loosely against the
+shipped ones, so
 `": Psychotherapeutic Interventions IB Sec-A:106"` still finds its drawing.
 **Put the original stickers back** in the profile sheet does the same pass over
 an existing timetable, leaving emoji and uploaded pictures alone.

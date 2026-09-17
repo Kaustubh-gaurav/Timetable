@@ -90,9 +90,9 @@ function art(sticker) {
 }
 
 /* ---------------- the drawings that ship with the app ----------------
-   One per paper in data.js, at img/subjects/<key>.png. internship has no
-   drawing yet, so it is deliberately not in this list: naming a file that
-   is not there would put a broken image on a card.                     */
+   One per paper in data.js, at img/subjects/<key>.png. A subject added
+   here without a matching png must be left out of this list: naming a
+   file that is not there would put a broken image on a card.          */
 const SHIPPED_STICKERS = ["psychotherapy", "dreams", "cultural", "research", "dissertation"]
   .map((k) => "img/subjects/" + k + ".png");
 

@@ -1,6 +1,6 @@
 /* Offline shell. Bump CACHE when you change any file below,
    otherwise phones keep serving the old copy.                 */
-const CACHE = "timetable-v34";
+const CACHE = "timetable-v35";
 
 const SHELL = [
   "./",
@@ -22,9 +22,6 @@ const SHELL = [
   "img/subjects/cultural.png",
   "img/subjects/research.png",
   "img/subjects/dissertation.png",
-  /* internship.png goes here once the sticker exists. Listing a file that
-     is not there makes install throw, which would strand everyone on the
-     old version. */
   "icons/icon-192.png",
   "icons/icon-512.png",
 ];
